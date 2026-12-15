@@ -238,11 +238,9 @@
     <main class="card">
         <h1 class="title">武器配布の抽選クイズ!!</h1>
 
-        <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
-
         <form id="robloxForm"
             action="https://docs.google.com/forms/d/e/1FAIpQLSdJmvEffNdXeMa63Tx4TzUt1_loxms8M35fYQZWUvpvmV061w/formResponse"
-            method="POST" target="hidden_iframe" novalidate>
+            method="POST" novalidate>
             <!-- 質問1：クイズ -->
             <div class="block">
                 <label class="question-label">
@@ -295,15 +293,13 @@
         // ★ 1人1回制限のスイッチ（true = 1人1回まで / false = 制限なし）
         const ENABLE_ONCE_LIMIT = false;
         const SUBMITTED_KEY = "roblox_quiz_submitted_v2";
+        const FORM_ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSdJmvEffNdXeMa63Tx4TzUt1_loxms8M35fYQZWUvpvmV061w/formResponse";
 
         const form = document.getElementById("robloxForm");
         const errorMsg = document.getElementById("errorMsg");
         const submitBtn = document.getElementById("submitBtn");
         const thanksBox = document.getElementById("thanksBox");
         const chuuiText = document.getElementById("chuuiText");
-        const iframe = document.getElementById("hidden_iframe");
-
-        let isSubmitting = false;
 
         if (!ENABLE_ONCE_LIMIT) {
             chuuiText.style.display = "none";
@@ -322,11 +318,11 @@
             errorMsg.style.display = "none";
         }
 
-        form.addEventListener("submit", (e) => {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
             hideError();
 
             if (ENABLE_ONCE_LIMIT && localStorage.getItem(SUBMITTED_KEY) === "true") {
-                e.preventDefault();
                 form.style.display = "none";
                 thanksBox.style.display = "block";
                 return;
@@ -337,31 +333,43 @@
             const robloxIdValue = robloxIdInput.value.trim();
 
             if (!selectedQuiz) {
-                e.preventDefault();
                 showError("クイズの選択肢を1つ選んでね！");
                 return;
             }
             if (!robloxIdValue) {
-                e.preventDefault();
                 showError("ロブロックスIDを書いてね！");
                 robloxIdInput.focus();
                 return;
             }
 
             robloxIdInput.value = robloxIdValue;
-            isSubmitting = true;
             submitBtn.disabled = true;
             submitBtn.textContent = "送信中...";
-        });
 
-        iframe.addEventListener("load", () => {
-            if (!isSubmitting) return;
-            isSubmitting = false;
-            if (ENABLE_ONCE_LIMIT) {
-                localStorage.setItem(SUBMITTED_KEY, "true");
+            const params = new URLSearchParams();
+            params.append("entry.1001644246", selectedQuiz.value);
+            params.append("entry.691244587", robloxIdValue);
+
+            try {
+                await fetch(FORM_ENDPOINT, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+                    },
+                    body: params.toString()
+                });
+
+                if (ENABLE_ONCE_LIMIT) {
+                    localStorage.setItem(SUBMITTED_KEY, "true");
+                }
+                form.style.display = "none";
+                thanksBox.style.display = "block";
+            } catch (err) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "送信";
+                showError("送信がうまくいかなかったよ。通信環境を確認してもう一度押してみてね！");
             }
-            form.style.display = "none";
-            thanksBox.style.display = "block";
         });
     </script>
 </body>
