@@ -284,26 +284,30 @@
         <div class="thanks-box" id="thanksBox">
             <h2>送信完了🎉</h2>
             <p>当選結果はチャンネルの投稿でお知らせ&ぼっちんからフレンドリクエストが来るよ🎁</p>
-            <p class="chuui">※回答は一人一回までだよ。</p>
+            <p class="chuui" id="chuuiText">※回答は一人一回までだよ。</p>
         </div>
-
 
     </main>
 
     <footer class="copyright">© Bottin Guide. All Rights Reserved.</footer>
 
     <script>
+        // ★ 1人1回制限のスイッチ（true = 1人1回まで / false = 制限なし）
+        const ENABLE_ONCE_LIMIT = false;
         const SUBMITTED_KEY = "roblox_quiz_submitted_v2";
 
         const form = document.getElementById("robloxForm");
         const errorMsg = document.getElementById("errorMsg");
         const submitBtn = document.getElementById("submitBtn");
         const thanksBox = document.getElementById("thanksBox");
+        const chuuiText = document.getElementById("chuuiText");
         const iframe = document.getElementById("hidden_iframe");
 
         let isSubmitting = false;
 
-        if (localStorage.getItem(SUBMITTED_KEY) === "true") {
+        if (!ENABLE_ONCE_LIMIT) {
+            chuuiText.style.display = "none";
+        } else if (localStorage.getItem(SUBMITTED_KEY) === "true") {
             form.style.display = "none";
             thanksBox.style.display = "block";
         }
@@ -321,7 +325,7 @@
         form.addEventListener("submit", (e) => {
             hideError();
 
-            if (localStorage.getItem(SUBMITTED_KEY) === "true") {
+            if (ENABLE_ONCE_LIMIT && localStorage.getItem(SUBMITTED_KEY) === "true") {
                 e.preventDefault();
                 form.style.display = "none";
                 thanksBox.style.display = "block";
@@ -353,7 +357,9 @@
         iframe.addEventListener("load", () => {
             if (!isSubmitting) return;
             isSubmitting = false;
-            localStorage.setItem(SUBMITTED_KEY, "true");
+            if (ENABLE_ONCE_LIMIT) {
+                localStorage.setItem(SUBMITTED_KEY, "true");
+            }
             form.style.display = "none";
             thanksBox.style.display = "block";
         });
