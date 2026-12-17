@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="https://i-navit.github.io/request/favicon.ico" type="image/x-icon">
+    <title>ぼっちんガイド クイズにチャレンジ</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100dvh;
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+            background: linear-gradient(160deg, #ff6bd6 0%, #7b61ff 48%, #29d3ff 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 18px 14px 28px;
+            color: #333333;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 440px;
+            background: #fffdf9;
+            border-radius: 26px;
+            padding: 24px 18px 26px;
+            box-shadow: 0 12px 0 rgba(45, 25, 95, 0.28), 0 18px 32px rgba(0, 0, 0, 0.2);
+            border: 4px solid #ffffff;
+        }
+
+        .title {
+            text-align: center;
+            font-size: clamp(1.65rem, 7vw, 2.1rem);
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 18px;
+            background: linear-gradient(90deg, #ff2e93, #ff8a00, #00b8ff, #8a2be2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 2px 0 rgba(255, 215, 0, 0.45));
+        }
+
+        .block {
+            background: #f4f7ff;
+            border: 2.5px solid #dbe4ff;
+            border-radius: 20px;
+            padding: 16px 14px;
+            margin-bottom: 16px;
+        }
+
+        .question-label {
+            display: block;
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-bottom: 12px;
+            line-height: 1.9;
+        }
+
+        /* 質問文中の強調色 */
+        .hl-redpink {
+            color: #e70045;
+            font-weight: 800;
+        }
+
+        /* 文字囲みピンクベース黄色ライン */
+        .hl-neonpink {
+            display: inline-block;
+            background: #ff2e93;
+            color: #fff200;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 10px;
+            border: 2px solid #fff200;
+            box-shadow: 0 3px 0 rgba(190, 24, 93, 0.5);
+        }
+
+        /* 文字囲みイエローベース斜め */
+        .hl-popyellow {
+            display: inline-block;
+            background: #fff200;
+            color: #1e1b4b;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 10px;
+            transform: rotate(-2deg);
+            box-shadow: 0 3px 0 #eab308;
+        }
+
+        /* 文字囲みライトグリーンベース斜め */
+        .hl-green {
+            display: inline-block;
+            background: #a3e635;
+            color: #14532d;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 10px;
+            transform: rotate(2deg);
+            box-shadow: 0 3px 0 #4d7c0f;
+        }
+
+        /* 文字囲みパープルベース */
+        .hl-purple {
+            display: inline-block;
+            background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+            color: #ffffff;
+            font-weight: 800;
+            padding: 1px 8px;
+            border-radius: 10px;
+            box-shadow: 0 3px 0 #6d28d9;
+        }
+
+        /* 文字囲みライトブルーベース */
+        .hl-cyan {
+            display: inline-block;
+            background: #00e5ff;
+            color: #0f172a;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 10px;
+            border: 2px solid #0284c7;
+            box-shadow: 0 3px 0 #0369a1;
+        }
+
+        .req {
+            display: inline-block;
+            background: #ff3b7f;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .opt-badge {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .choice-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #ffffff;
+            border: 2.5px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 14px 14px;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .choice-item:active {
+            transform: scale(0.98);
+        }
+
+        .choice-item input[type="radio"],
+        .choice-item input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* 単一選択（丸） */
+        .radio-dot {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 3px solid #94a3b8;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            transition: all 0.15s ease;
+        }
+
+        .choice-item:has(input[type="radio"]:checked) {
+            background: #fff0f7;
+            border-color: #ff2e93;
+            color: #be185d;
+            box-shadow: 0 4px 0 #fbcfe8;
+        }
+
+        .choice-item:has(input[type="radio"]:checked) .radio-dot {
+            border-color: #ff2e93;
+            background: #ff2e93;
+        }
+
+        .choice-item:has(input[type="radio"]:checked) .radio-dot::after {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+        /* 複数選択（四角チェック） */
+        .check-box {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            border: 3px solid #94a3b8;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            transition: all 0.15s ease;
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        .choice-item:has(input[type="checkbox"]:checked) {
+            background: #f3f0ff;
+            border-color: #7b61ff;
+            color: #4c1d95;
+            box-shadow: 0 4px 0 #ddd6fe;
+        }
+
+        .choice-item:has(input[type="checkbox"]:checked) .check-box {
+            border-color: #7b61ff;
+            background: #7b61ff;
+        }
+
+        .choice-item:has(input[type="checkbox"]:checked) .check-box::after {
+            content: "✓";
+        }
+
+        .text-input,
+        .textarea-input {
+            width: 100%;
+            font-size: 1.12rem;
+            font-weight: 700;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 2.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .textarea-input {
+            min-height: 96px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .text-input:focus,
+        .textarea-input:focus {
+            border-color: #7b61ff;
+            box-shadow: 0 0 0 4px rgba(123, 97, 255, 0.2);
+        }
+
+        .error-msg {
+            display: none;
+            background: #ffe4e6;
+            color: #be123c;
+            border: 2px solid #fda4af;
+            border-radius: 14px;
+            padding: 11px 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            text-align: center;
+            line-height: 1.45;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #ff2e93 0%, #ff7a00 100%);
+            color: #ffffff;
+            font-size: 1.22rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b81d68, 0 10px 20px rgba(255, 46, 147, 0.35);
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        .submit-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b81d68;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .thanks-box {
+            display: none;
+            text-align: center;
+            padding: 28px 12px 20px;
+        }
+
+        .thanks-box h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #7b61ff;
+            margin-bottom: 20px;
+        }
+
+        .thanks-box p {
+            font-size: 1.2rem;
+            font-weight: 700;
+            line-height: 1.7;
+        }
+
+        .chuui {
+            margin-top: 20px;
+            font-weight: 400 !important;
+            font-size: 1.0rem !important;
+            color: #979797;
+        }
+
+        .copyright {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #ffffff;
+            opacity: 0.9;
+            letter-spacing: 0.02em;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="card">
+        <h1 class="title">武器配布の抽選クイズ!!</h1>
+
+        <form id="entryForm" novalidate>
+            <div id="questionsContainer"></div>
+
+            <div class="error-msg" id="errorMsg"></div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">送信</button>
+        </form>
+
+        <div class="thanks-box" id="thanksBox">
+            <h2 id="thanksHeading">送信完了🎉</h2>
+            <p id="thanksBody">当選結果はチャンネルの投稿でお知らせ&ぼっちんからフレンドリクエストが来るよ🎁</p>
+            <p class="chuui" id="chuuiText">※回答は一人一回までだよ。</p>
+        </div>
+    </main>
+
+    <footer class="copyright">© Bottin Guide. All Rights Reserved.</footer>
+
+    <script>
+        // ==========================================
+        // ★ 企画ごとにここだけ書き換えればOK！
+        // ==========================================
+        const CAMPAIGN_CONFIG = {
+            // 書き込み先の日付シート名（スプレッドシートのタブ名と一致させる）
+            sheetName: "20261219",
+            // 1人1回制限のスイッチとキー（企画・テストごとに変える）
+            // 制限する: true ／制限しない: false
+            enableOnceLimit: false,
+            submittedKey: "entry_20261219_v1_test",
+            // 新しく作ったスプレッドシートに紐づくGASのウェブアプリURL
+            gasEndpoint: "https://script.google.com/macros/s/AKfycby2SOZ7RyGgJgxhFgNKa_BMaTW628tU9pXTZupHNRAbce3cP08DPnfxzJKS_OkW3v7wrg/exec",
+            // 送信完了メッセージ
+            thanksHeading: "送信完了🎉",
+            thanksBody: "当選結果はチャンネルの投稿でお知らせ&ぼっちんからフレンドリクエストが来るよ🎁",
+
+            // 質問リスト（上から順に画面表示・必須チェック・シート列の並び順になる）
+            // type: "radio"（単一選択） / "checkbox"（複数選択・回答は「・」つなぎ） / "text"（1行） / "textarea"（複数行）
+            questions: [
+                {
+                    id: "q1",
+                    labelHtml: '動画内で私の<span class="hl-redpink">【夢】</span>を<span class="hl-popyellow">最初</span>に間違っちゃた人はなんて答えたでしょうか？',
+                    type: "radio",
+                    required: true,
+                    options: ["お金持ち", "お花屋さん", "ユーチューバー"],
+                    errorEmpty: "クイズの選択肢を1つ選んでね！"
+                },
+                {
+                    id: "q2",
+                    labelHtml: "@からはじまるロブロックスIDを書いてね",
+                    type: "text",
+                    required: true,
+                    placeholder: "例：@bottingaido",
+                    errorEmpty: "ロブロックスIDを書いてね！"
+                }
+                // 【今後の追加例】
+                // {
+                //     id: "q3",
+                //     labelHtml: "課金無課金どっちの部門にエントリーする？",
+                //     type: "radio",
+                //     required: true,
+                //     options: ["課金部門", "無課金部門"]
+                // },
+                // {
+                //     id: "q4",
+                //     labelHtml: 'スキンのテーマを<span class="hl-first">20文字以内</span>で教えて！',
+                //     type: "text",
+                //     required: true,
+                //     maxLength: 20,
+                //     placeholder: "例：サイバー忍者"
+                // },
+                // {
+                //     id: "q5",
+                //     labelHtml: "欲しい希望の武器はどれ？（複数選択OK）",
+                //     type: "checkbox",
+                //     required: false,
+                //     options: ["剣", "盾", "弓"]
+                // },
+                // {
+                //     id: "q6",
+                //     labelHtml: "ひとことメモ",
+                //     type: "textarea",
+                //     required: false,
+                //     placeholder: "自由に書いてね"
+                // }
+            ]
+        };
+        // ==========================================
+
+        const questionsContainer = document.getElementById("questionsContainer");
+        const form = document.getElementById("entryForm");
+        const errorMsg = document.getElementById("errorMsg");
+        const submitBtn = document.getElementById("submitBtn");
+        const thanksBox = document.getElementById("thanksBox");
+        const thanksHeading = document.getElementById("thanksHeading");
+        const thanksBody = document.getElementById("thanksBody");
+        const chuuiText = document.getElementById("chuuiText");
+
+        thanksHeading.textContent = CAMPAIGN_CONFIG.thanksHeading;
+        thanksBody.textContent = CAMPAIGN_CONFIG.thanksBody;
+
+        function renderQuestions() {
+            questionsContainer.innerHTML = "";
+
+            CAMPAIGN_CONFIG.questions.forEach((q, idx) => {
+                const block = document.createElement("div");
+                block.className = "block";
+
+                const label = document.createElement("label");
+                label.className = "question-label";
+                if (q.type === "text" || q.type === "textarea") {
+                    label.setAttribute("for", q.id);
+                }
+
+                const badgeHtml = q.required
+                    ? '<span class="req">必須</span>'
+                    : '<span class="opt-badge">任意</span>';
+                label.innerHTML = `${q.labelHtml}${badgeHtml}`;
+                block.appendChild(label);
+
+                if (q.type === "radio" || q.type === "checkbox") {
+                    const choicesDiv = document.createElement("div");
+                    choicesDiv.className = "choices";
+
+                    (q.options || []).forEach((opt, optIdx) => {
+                        const itemLabel = document.createElement("label");
+                        itemLabel.className = "choice-item";
+
+                        const input = document.createElement("input");
+                        input.type = q.type;
+                        input.name = q.id;
+                        input.value = opt;
+                        if (q.type === "radio" && optIdx === 0 && q.required) {
+                            // 必須ラジオは未選択でも送信時にカスタムエラーを出すため required 属性は付けない
+                        }
+
+                        const indicator = document.createElement("span");
+                        indicator.className = q.type === "radio" ? "radio-dot" : "check-box";
+
+                        const textSpan = document.createElement("span");
+                        textSpan.textContent = opt;
+
+                        itemLabel.appendChild(input);
+                        itemLabel.appendChild(indicator);
+                        itemLabel.appendChild(textSpan);
+                        choicesDiv.appendChild(itemLabel);
+                    });
+
+                    block.appendChild(choicesDiv);
+                } else if (q.type === "text") {
+                    const input = document.createElement("input");
+                    input.type = "text";
+                    input.id = q.id;
+                    input.name = q.id;
+                    input.className = "text-input";
+                    input.autocomplete = "off";
+                    if (q.placeholder) input.placeholder = q.placeholder;
+                    if (q.maxLength) input.maxLength = q.maxLength;
+                    block.appendChild(input);
+                } else if (q.type === "textarea") {
+                    const textarea = document.createElement("textarea");
+                    textarea.id = q.id;
+                    textarea.name = q.id;
+                    textarea.className = "textarea-input";
+                    if (q.placeholder) textarea.placeholder = q.placeholder;
+                    if (q.maxLength) textarea.maxLength = q.maxLength;
+                    block.appendChild(textarea);
+                }
+
+                questionsContainer.appendChild(block);
+            });
+        }
+
+        renderQuestions();
+
+        if (!CAMPAIGN_CONFIG.enableOnceLimit) {
+            chuuiText.style.display = "none";
+        } else if (localStorage.getItem(CAMPAIGN_CONFIG.submittedKey) === "true") {
+            form.style.display = "none";
+            thanksBox.style.display = "block";
+        }
+
+        function showError(text) {
+            errorMsg.textContent = text;
+            errorMsg.style.display = "block";
+        }
+
+        function hideError() {
+            errorMsg.textContent = "";
+            errorMsg.style.display = "none";
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            hideError();
+
+            if (CAMPAIGN_CONFIG.enableOnceLimit && localStorage.getItem(CAMPAIGN_CONFIG.submittedKey) === "true") {
+                form.style.display = "none";
+                thanksBox.style.display = "block";
+                return;
+            }
+
+            const answers = [];
+
+            for (const q of CAMPAIGN_CONFIG.questions) {
+                if (q.type === "radio") {
+                    const checked = form.querySelector(`input[name="${q.id}"]:checked`);
+                    const val = checked ? checked.value : "";
+                    if (q.required && !val) {
+                        showError(q.errorEmpty || `「${q.id}」を選んでね！`);
+                        return;
+                    }
+                    answers.push(val);
+                } else if (q.type === "checkbox") {
+                    const checkedList = Array.from(form.querySelectorAll(`input[name="${q.id}"]:checked`))
+                        .map((el) => el.value);
+                    if (q.required && checkedList.length === 0) {
+                        showError(q.errorEmpty || "1つ以上選んでね！");
+                        return;
+                    }
+                    // 複数選択は「・」でつないで1セルに入れる
+                    answers.push(checkedList.join("・"));
+                } else {
+                    const el = document.getElementById(q.id);
+                    const val = el ? el.value.trim() : "";
+                    if (el) el.value = val;
+                    if (q.required && !val) {
+                        showError(q.errorEmpty || "必須項目を入力してね！");
+                        if (el) el.focus();
+                        return;
+                    }
+                    if (q.maxLength && val.length > q.maxLength) {
+                        showError(`${q.maxLength}文字以内で書いてね！（現在 ${val.length} 文字）`);
+                        if (el) el.focus();
+                        return;
+                    }
+                    answers.push(val);
+                }
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "送信中...";
+
+            try {
+                const response = await fetch(CAMPAIGN_CONFIG.gasEndpoint, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "text/plain;charset=UTF-8"
+                    },
+                    body: JSON.stringify({
+                        sheetName: CAMPAIGN_CONFIG.sheetName,
+                        answers: answers
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.status === "ok") {
+                    if (CAMPAIGN_CONFIG.enableOnceLimit) {
+                        localStorage.setItem(CAMPAIGN_CONFIG.submittedKey, "true");
+                    }
+                    form.style.display = "none";
+                    thanksBox.style.display = "block";
+                } else {
+                    throw new Error(result.message || "書き込みエラー");
+                }
+            } catch (err) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "送信";
+                showError(err.message || "送信に失敗しました。少し時間をおいてもう一度押してね！");
+            }
+        });
+    </script>
+</body>
+
+</html>
