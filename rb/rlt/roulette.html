@@ -77,7 +77,7 @@
         <div>
             <h1 class="text-xl sm:text-3xl font-black tracking-tight mb-5 text-center">
                 <span>🎉</span>
-                <span class="bg-[linear-gradient(90deg,#ff6b6b,#feca57,#48dbfb,#1dd1a1,#5f27cd,#ff9ff3,#ff6b6b)] bg-clip-text text-transparent">
+                <span class="bg-gradient-to-r from-red-400 via-yellow-300 via-emerald-400 via-cyan-300 via-purple-400 to-pink-400 bg-clip-text text-transparent">
                     ルーレット抽選メーカー
                 </span>
             </h1>
@@ -156,7 +156,7 @@
 @Halhal1713
 @loveflowersaimi
 @1166a01
-@fuuko0717
+fuuko0717
 @Latte1695
 @yuzumaru0903
 @piipupea
@@ -183,12 +183,11 @@
 @kkf464
 @sakunn777
 @Cafelacocoa
-@mao26
+＠mao26
 @chiiiiiiiiKawa18
 @10maika
 @2018Miomio
 @da_k584
-
                 </textarea>
             </div>
 
@@ -239,17 +238,17 @@
             <!-- Alert / Toast Area (No alert() used!) -->
             <div id="toastMessage" class="hidden rounded-xl px-4 py-3 text-sm font-bold border transition-all"></div>
 
-            <!-- Winner History Pill List (Always visible from the start) -->
+            <!-- Winner History Pill List (Always visible) -->
             <div id="resultSummary" class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4">
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-sm font-bold text-amber-300">🏆 確定した当選者</h2>
                     <button type="button" id="copyWinnersBtn" disabled
-                        class="text-xs px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold transition disabled:opacity-40 disabled:cursor-not-allowed">
+                        class="text-xs px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold transition opacity-50 cursor-not-allowed">
                         📋 結果をコピー
                     </button>
                 </div>
-                <div id="winnerTags" class="flex flex-wrap gap-2 min-h-[2.25rem] items-center">
-                    <span class="text-xs text-slate-400">まだ当選者はいません</span>
+                <div id="winnerTags" class="flex flex-wrap gap-2">
+                    <p class="text-xs text-slate-400">まだ当選者はいません</p>
                 </div>
             </div>
         </section>
@@ -258,9 +257,8 @@
     <script>
         /**
          * 動画書き出し対応ルーレット抽選ツール (Full HD 1920x1080・前後3秒余裕・音声録画対応)
-         * - ①待機画面の背景に表示される名前を、読み込み時・リスト編集時・リセット時に完全ランダム化
-         * - ②ルーレット回転中の名前の連続・重複（stopIndex前後含む）を完全に防止
-         * - ③「確定した当選者」ボックスを最初から常時表示し、全員確定後にコピーボタンを有効化
+         * - 録画中は画面タップおよびリセットボタンを無効化し、誤タップによる途中保存を防止
+         * - ダウンロード開始時・完了後のステータス表示を分かりやすく更新
          */
         (() => {
             // --- DOM Elements ---
@@ -306,14 +304,14 @@
             let globalTime = 0;
 
             let allParticipants = [];
-            let idleDisplayParticipants = []; // ① 待機画面の背景表示用シャッフル配列
+            let idleDisplayParticipants = [];
             let remainingParticipants = [];
             let totalWinnersTarget = 3;
             let winners = [];
             let currentWinner = null;
             let currentRound = 0;
 
-            // Roulette Scroll Physics (with Suspenseful Slowdown)
+            // Roulette Scroll Physics
             let scrollOffset = 0;
             let startScrollOffset = 0;
             let targetScrollOffset = 0;
@@ -330,8 +328,8 @@
             // Audio
             let soundEnabled = true;
             let audioCtx = null;
-            let audioDestination = null; // 録画用の音声出力ノード
-            let keepAliveOsc = null;     // 録画中の音ズレを防ぐ無音信号用オシレーター
+            let audioDestination = null;
+            let keepAliveOsc = null;
             let keepAliveGain = null;
 
             // Video Recording
@@ -341,7 +339,7 @@
             let detectedMimeType = '';
             let detectedExtension = 'webm';
 
-            // --- Utility: Fisher-Yates Shuffle (偏りのない完全ランダムシャッフル) ---
+            // --- Utility: Fisher-Yates Shuffle ---
             function shuffleArray(array) {
                 const arr = [...array];
                 for (let i = arr.length - 1; i > 0; i--) {
@@ -351,9 +349,6 @@
                 return arr;
             }
 
-            /**
-             * ① 待機画面の背景に表示する名前リストを完全にランダムに再生成する
-             */
             function refreshIdleDisplayParticipants() {
                 const source = allParticipants.length > 0
                     ? allParticipants
@@ -372,7 +367,7 @@
                 });
             }
 
-            // --- Detect Supported Video Format (Prioritize Audio-Capable Codecs) ---
+            // --- Detect Supported Video Format ---
             function detectVideoFormat() {
                 if (typeof MediaRecorder === 'undefined') {
                     formatSupportNote.textContent = '※このブラウザはMediaRecorderに未対応です。画面録画機能をご利用ください。';
@@ -405,7 +400,7 @@
                 }
             }
 
-            // --- Toast Notification (Safe replacement for alert()) ---
+            // --- Toast Notification ---
             let toastTimer = null;
             function showToast(msg, type = 'info') {
                 clearTimeout(toastTimer);
@@ -441,7 +436,6 @@
                     const AudioContext = window.AudioContext || window.webkitAudioContext;
                     if (AudioContext) {
                         audioCtx = new AudioContext();
-                        // 録画ストリーム用の音声出力先を作成
                         if (audioCtx.createMediaStreamDestination) {
                             audioDestination = audioCtx.createMediaStreamDestination();
                         }
@@ -453,8 +447,8 @@
             }
 
             let compressor = null;
-            let previewGain = null; // 画面で聴く用（スマホ対策で少し上げる）
-            let recordGain = null;  // ダウンロード動画用（今の音量のまま）
+            let previewGain = null;
+            let recordGain = null;
 
             function ensureAudioGraph() {
                 if (!audioCtx || compressor) return;
@@ -467,10 +461,10 @@
                 compressor.release.value = 0.15;
 
                 previewGain = audioCtx.createGain();
-                previewGain.gain.value = 2.0; // 画面側だけ調整（1.5〜2.5あたりから試す）
+                previewGain.gain.value = 2.0;
 
                 recordGain = audioCtx.createGain();
-                recordGain.gain.value = 1.0;  // 動画側は1.0据え置き
+                recordGain.gain.value = 1.0;
 
                 compressor.connect(previewGain);
                 previewGain.connect(audioCtx.destination);
@@ -515,88 +509,85 @@
                 }
             }
 
+            // No.7: 重厚ドラムロール風
             function playTickSound(progress = 0) {
                 if (!soundEnabled || !audioCtx) return;
                 try {
                     const t = audioCtx.currentTime;
-                    // No.7: 重厚ドラムロール風（スネア連打で緊張感UP）
                     const bufferSize = Math.floor(audioCtx.sampleRate * 0.05);
                     const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
                     const data = buffer.getChannelData(0);
-                    for (let i = 0; i < bufferSize; i++) {
-                        data[i] = Math.random() * 2 - 1;
-                    }
-                    const noise = audioCtx.createBufferSource();
-                    noise.buffer = buffer;
+                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+                    const src = audioCtx.createBufferSource();
+                    src.buffer = buffer;
 
                     const bp = audioCtx.createBiquadFilter();
                     bp.type = 'bandpass';
                     bp.frequency.value = 1100;
                     bp.Q.value = 1.2;
 
-                    const noiseGain = audioCtx.createGain();
-                    noiseGain.gain.setValueAtTime(0.14 + progress * 0.08, t);
-                    noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+                    const g = audioCtx.createGain();
+                    const vol = 0.14 + progress * 0.07;
+                    g.gain.setValueAtTime(vol, t);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
 
-                    noise.connect(bp);
-                    bp.connect(noiseGain);
-                    connectAudioNode(noiseGain);
-                    noise.start(t);
+                    src.connect(bp);
+                    bp.connect(g);
+                    connectAudioNode(g);
+                    src.start(t);
 
                     const osc = audioCtx.createOscillator();
-                    const oscGain = audioCtx.createGain();
+                    const og = audioCtx.createGain();
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(220, t);
                     osc.frequency.exponentialRampToValueAtTime(110, t + 0.03);
-                    oscGain.gain.setValueAtTime(0.09, t);
-                    oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
-
-                    osc.connect(oscGain);
-                    connectAudioNode(oscGain);
+                    og.gain.setValueAtTime(0.001, t);
+                    og.gain.linearRampToValueAtTime(0.09, t + 0.008);
+                    og.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+                    osc.connect(og);
+                    connectAudioNode(og);
                     osc.start(t);
                     osc.stop(t + 0.04);
                 } catch (e) { }
             }
 
+            // No.9: ジャズ・おしゃれフィニッシュ
             function playWinnerFanfare() {
                 if (!soundEnabled || !audioCtx) return;
                 try {
-                    // No.9: ジャズ・おしゃれフィニッシュ（メジャー7th和音）
+                    const t = audioCtx.currentTime;
                     const notes = [392.0, 493.88, 587.33, 659.25, 783.99];
-                    notes.forEach((freq, i) => {
+                    notes.forEach((freq, idx) => {
                         const osc = audioCtx.createOscillator();
                         const gain = audioCtx.createGain();
                         osc.type = 'triangle';
-                        const t = audioCtx.currentTime + i * 0.06;
-                        osc.frequency.setValueAtTime(freq, t);
-                        gain.gain.setValueAtTime(0.001, t);
-                        gain.gain.linearRampToValueAtTime(0.13, t + 0.015);
-                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+                        const start = t + idx * 0.06;
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(0.001, start);
+                        gain.gain.linearRampToValueAtTime(0.11, start + 0.015);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.85);
                         osc.connect(gain);
                         connectAudioNode(gain);
-                        osc.start(t);
-                        osc.stop(t + 0.88);
+                        osc.start(start);
+                        osc.stop(start + 0.9);
                     });
                 } catch (e) { }
             }
 
+            // No.17: フェス・フィナーレ！
             function playGrandFinaleSound() {
                 if (!soundEnabled || !audioCtx) return;
                 try {
                     const t = audioCtx.currentTime;
 
-                    // 共通ノイズバッファ生成（クラッカー＆シンバル用）
-                    const createNoiseBuffer = (duration) => {
-                        const size = Math.floor(audioCtx.sampleRate * duration);
+                    const playPop = (time, vol = 0.18) => {
+                        const size = Math.floor(audioCtx.sampleRate * 0.25);
                         const buffer = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
                         const data = buffer.getChannelData(0);
                         for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
-                        return buffer;
-                    };
-
-                    const playPopNoise = (time, vol = 0.22) => {
                         const src = audioCtx.createBufferSource();
-                        src.buffer = createNoiseBuffer(0.25);
+                        src.buffer = buffer;
                         const filter = audioCtx.createBiquadFilter();
                         filter.type = 'highpass';
                         filter.frequency.value = 600;
@@ -609,9 +600,13 @@
                         src.start(time);
                     };
 
-                    const playCymbal = (time, vol = 0.14, dur = 1.4) => {
+                    const playCymbal = (time, vol = 0.11, dur = 1.4) => {
+                        const size = Math.floor(audioCtx.sampleRate * dur);
+                        const buffer = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
                         const src = audioCtx.createBufferSource();
-                        src.buffer = createNoiseBuffer(dur);
+                        src.buffer = buffer;
                         const filter = audioCtx.createBiquadFilter();
                         filter.type = 'highpass';
                         filter.frequency.value = 3200;
@@ -625,35 +620,31 @@
                         src.start(time);
                     };
 
-                    const playTone = (freq, startTime, duration, type = 'triangle', vol = 0.08) => {
-                        const osc = audioCtx.createOscillator();
-                        const g = audioCtx.createGain();
-                        osc.type = type;
-                        osc.frequency.setValueAtTime(freq, startTime);
-                        g.gain.setValueAtTime(0.001, startTime);
-                        g.gain.linearRampToValueAtTime(vol, startTime + 0.018);
-                        g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-                        osc.connect(g);
-                        connectAudioNode(g);
-                        osc.start(startTime);
-                        osc.stop(startTime + duration + 0.03);
-                    };
-
                     const playChord = (freqs, time, dur) => {
                         freqs.forEach(f => {
-                            playTone(f, time, dur, 'triangle', 0.08);
-                            playTone(f, time, dur, 'sawtooth', 0.035);
+                            [['triangle', 0.06], ['sawtooth', 0.025]].forEach(([type, vol]) => {
+                                const osc = audioCtx.createOscillator();
+                                const g = audioCtx.createGain();
+                                osc.type = type;
+                                osc.frequency.setValueAtTime(f, time);
+                                g.gain.setValueAtTime(0.001, time);
+                                g.gain.linearRampToValueAtTime(vol, time + 0.018);
+                                g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+                                osc.connect(g);
+                                connectAudioNode(g);
+                                osc.start(time);
+                                osc.stop(time + dur + 0.03);
+                            });
                         });
                     };
 
-                    // No.17: フェス・フィナーレ！
-                    playPopNoise(t, 0.25);
-                    playPopNoise(t + 0.45, 0.2);
+                    playPop(t, 0.2);
+                    playPop(t + 0.45, 0.16);
                     playChord([261.63, 329.63, 392.0, 523.25], t, 0.2);
                     playChord([349.23, 440.0, 523.25, 698.46], t + 0.22, 0.2);
                     playChord([392.0, 493.88, 587.33, 783.99], t + 0.44, 0.22);
                     playChord([261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5], t + 0.68, 1.5);
-                    playCymbal(t + 0.68, 0.14, 1.4);
+                    playCymbal(t + 0.68, 0.11, 1.4);
                 } catch (e) { }
             }
 
@@ -740,31 +731,23 @@
                 if (state === 'IDLE') {
                     allParticipants = list;
                     remainingParticipants = [...list];
-                    refreshIdleDisplayParticipants(); // ① 編集時に背景の名前をランダム再配置
+                    refreshIdleDisplayParticipants();
                 }
             }
 
-            // --- Winner Summary UI (Always visible box) ---
-            function updateWinnerSummaryUI() {
-                winnerTags.innerHTML = '';
-                if (winners.length === 0) {
-                    const emptySpan = document.createElement('span');
-                    emptySpan.className = 'text-xs text-slate-400';
-                    emptySpan.textContent = 'まだ当選者はいません';
-                    winnerTags.appendChild(emptySpan);
-                    copyWinnersBtn.disabled = true;
-                    return;
+            // --- Copy Button State Helper ---
+            function setCopyButtonEnabled(enabled) {
+                copyWinnersBtn.disabled = !enabled;
+                if (enabled) {
+                    copyWinnersBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    copyWinnersBtn.classList.add('opacity-50', 'cursor-not-allowed');
                 }
+            }
 
-                // 当選者が全員確定したときのみコピーボタンを有効化
-                copyWinnersBtn.disabled = winners.length < totalWinnersTarget;
-
-                winners.forEach((name, idx) => {
-                    const span = document.createElement('span');
-                    span.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold text-sm';
-                    span.textContent = `${idx + 1}. ${name}`;
-                    winnerTags.appendChild(span);
-                });
+            function renderEmptyWinnersPlaceholder() {
+                winnerTags.innerHTML = '<p class="text-xs text-slate-400">まだ当選者はいません</p>';
+                setCopyButtonEnabled(false);
             }
 
             // --- Start / Reset Lottery Flow ---
@@ -797,7 +780,7 @@
                 currentRound = 0;
                 particles = [];
                 flashAlpha = 0;
-                updateWinnerSummaryUI();
+                renderEmptyWinnersPlaceholder();
 
                 toggleInputsDisabled(true);
 
@@ -813,17 +796,11 @@
                 }
             }
 
-            /**
-             * ② 抽選中のルーレットリスト生成（重複・近接表示を完全に防止）
-             * 画面内に同時に映る範囲（約7枠）はもちろん、人数が多い場合は
-             * 「最低でも (人数 - 1) 枠」離さないと絶対に同じ名前が出ない構造にする
-             */
             function beginNextRound() {
                 currentRound++;
                 const winnerIdx = Math.floor(Math.random() * remainingParticipants.length);
                 currentWinner = remainingParticipants[winnerIdx];
 
-                // 重複入力があってもルーレット上では1人1回ずつ均等に回るようにユニーク化
                 const pool = remainingParticipants.length > 0
                     ? [...new Set(remainingParticipants)]
                     : [currentWinner];
@@ -833,15 +810,9 @@
                 const totalNeeded = stopIndex + 10;
 
                 if (n === 1) {
-                    // 1人しかいない場合は全員同じ名前
                     displayList = Array(totalNeeded).fill(pool[0]);
                 } else {
-                    // 1周（全員1回ずつ）を完全にランダムシャッフルした固定サイクルを作成
-                    // その同じサイクルを繰り返すことで、どの連続した n 枠を切り取っても
-                    // 全員がちょうど1回ずつ登場し、同じ名前は必ず「ぴったり n 枠おき」にしか出現しない
                     const cycle = shuffleArray(pool);
-
-                    // 当選者(currentWinner)が stopIndex(52) に来るようにサイクルの開始位置を逆算
                     const winnerCycleIdx = cycle.indexOf(currentWinner);
                     const startOffset = ((winnerCycleIdx - (stopIndex % n)) + n) % n;
 
@@ -874,8 +845,8 @@
                 flashAlpha = 0;
                 allParticipants = parseParticipants();
                 remainingParticipants = [...allParticipants];
-                refreshIdleDisplayParticipants(); // ① リセット時に背景の名前をランダム再配置
-                updateWinnerSummaryUI();
+                refreshIdleDisplayParticipants();
+                renderEmptyWinnersPlaceholder();
                 toggleInputsDisabled(false);
                 setStatus('待機中', 'bg-emerald-400', false);
             }
@@ -885,11 +856,33 @@
                 winnerCountInput.disabled = disabled;
                 titleInput.disabled = disabled;
                 exportVideoBtn.disabled = disabled;
-                if (disabled) exportVideoBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                else exportVideoBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                resetBtn.disabled = disabled;
+                if (disabled) {
+                    exportVideoBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    resetBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    exportVideoBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    resetBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
             }
 
-            // --- MediaRecorder Video Export (Full HD 12 Mbps + Audio 128 kbps) ---
+            function updateWinnerSummaryUI() {
+                if (winners.length === 0) {
+                    renderEmptyWinnersPlaceholder();
+                    return;
+                }
+                winnerTags.innerHTML = '';
+                winners.forEach((name, idx) => {
+                    const span = document.createElement('span');
+                    span.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold text-sm';
+                    span.textContent = `${idx + 1}. ${name}`;
+                    winnerTags.appendChild(span);
+                });
+                // すべての当選者が確定したときのみコピーボタンを有効化
+                setCopyButtonEnabled(winners.length >= totalWinnersTarget);
+            }
+
+            // --- MediaRecorder Video Export ---
             function startRecording() {
                 if (!detectedMimeType) {
                     showToast('動画録画に対応していないブラウザです。', 'error');
@@ -936,7 +929,13 @@
                             document.body.removeChild(a);
                             URL.revokeObjectURL(url);
                         }, 150);
-                        showToast(`フルHD動画(.${detectedExtension})の書き出し処理を開始しました（ダウンロード完了まで数秒お待ちください）。`, 'success');
+                        setStatus('動画の保存を開始しました！', 'bg-emerald-400', false);
+                        showToast(`フルHD動画(.${detectedExtension})の保存を開始しました！ダウンロード一覧をご確認ください。`, 'success');
+                        setTimeout(() => {
+                            if (state === 'FINALE' && !isRecording) {
+                                setStatus('抽選完了（保存済み）', 'bg-emerald-400', false);
+                            }
+                        }, 3000);
                     };
                     mediaRecorder.start(100);
                     isRecording = true;
@@ -1152,7 +1151,6 @@
                 ctx.textBaseline = 'middle';
                 ctx.font = '700 54px "Noto Sans JP", sans-serif';
                 ctx.fillStyle = '#e2e8f0';
-                // ① シャッフル済みの背景用リストから描画
                 const sample = idleDisplayParticipants.length > 0
                     ? idleDisplayParticipants
                     : ['参加者A', '参加者B', '参加者C', '参加者D', '参加者E'];
@@ -1533,6 +1531,7 @@
             });
 
             canvas.addEventListener('click', (e) => {
+                if (isRecording) return; // 録画中は画面タップを無視
                 if (state === 'IDLE') {
                     const pos = getCanvasCoords(e);
                     if (isInsideStartBtn(pos.x, pos.y)) {
@@ -1551,10 +1550,16 @@
             });
 
             exportVideoBtn.addEventListener('click', () => startLottery(true));
-            resetBtn.addEventListener('click', resetLottery);
+            resetBtn.addEventListener('click', () => {
+                if (isRecording) {
+                    showToast('録画中はリセットできません。完了までお待ちください。', 'info');
+                    return;
+                }
+                resetLottery();
+            });
 
             copyWinnersBtn.addEventListener('click', () => {
-                if (winners.length === 0) return;
+                if (winners.length < totalWinnersTarget) return;
                 const text = winners.join('\n');
                 const ta = document.createElement('textarea');
                 ta.value = text;
@@ -1574,8 +1579,7 @@
             // --- Boot ---
             window.addEventListener('load', () => {
                 detectVideoFormat();
-                updateParticipantCount(); // 読み込み時にカウント更新＆背景のランダムシャッフルを実行
-                updateWinnerSummaryUI();  // 初期状態（「まだ当選者はいません」・コピーボタン無効）を反映
+                updateParticipantCount();
                 requestAnimationFrame(render);
             });
         })();
