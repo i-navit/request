@@ -269,7 +269,7 @@ fuuko0717
     <script>
         /**
          * 動画書き出し対応ルーレット抽選ツール (Full HD 1920x1080・前後3秒余裕・音声録画対応)
-         * - 録画中は画面タップおよびリセットボタンを無効化し、誤タップによる途中保存を防止
+         * - 録画中は画面タップおよびリセット・動画書き出しボタンを無効化し、抽選完了（保存済み）まで有効化しない
          * - ダウンロード開始時・完了後のステータス表示を分かりやすく更新
          */
         (() => {
@@ -946,6 +946,7 @@ fuuko0717
                         setTimeout(() => {
                             if (state === 'FINALE' && !isRecording) {
                                 setStatus('抽選完了（保存済み）', 'bg-emerald-400', false);
+                                toggleInputsDisabled(false);
                             }
                         }, 3000);
                     };
@@ -1067,7 +1068,9 @@ fuuko0717
                             flashAlpha = 0.85;
                             spawnPartyPoppers();
                             playGrandFinaleSound();
-                            toggleInputsDisabled(false);
+                            if (!isRecording) {
+                                toggleInputsDisabled(false);
+                            }
                             setStatus(isRecording ? '録画保存待機中...' : '抽選完了！', 'bg-emerald-400', isRecording);
                         }
                     }
