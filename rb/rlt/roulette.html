@@ -446,12 +446,39 @@ fuuko0717
                 }
             }
 
+            let compressor = null;
+            let previewGain = null; // 画面で聴く用（スマホ対策で少し上げる）
+            let recordGain = null;  // ダウンロード動画用（今の音量のまま）
+
+            function ensureAudioGraph() {
+                if (!audioCtx || compressor) return;
+
+                compressor = audioCtx.createDynamicsCompressor();
+                compressor.threshold.value = -14;
+                compressor.knee.value = 18;
+                compressor.ratio.value = 6;
+                compressor.attack.value = 0.003;
+                compressor.release.value = 0.15;
+
+                previewGain = audioCtx.createGain();
+                previewGain.gain.value = 2.0; // 画面側だけ調整（1.5〜2.5あたりから試す）
+
+                recordGain = audioCtx.createGain();
+                recordGain.gain.value = 1.2;  // 動画側は1.2据え置き
+
+                compressor.connect(previewGain);
+                previewGain.connect(audioCtx.destination);
+
+                if (audioDestination) {
+                    compressor.connect(recordGain);
+                    recordGain.connect(audioDestination);
+                }
+            }
+
             function connectAudioNode(node) {
                 if (!audioCtx) return;
-                node.connect(audioCtx.destination);
-                if (audioDestination) {
-                    node.connect(audioDestination);
-                }
+                ensureAudioGraph();
+                node.connect(compressor);
             }
 
             function startSilentKeepAlive() {
