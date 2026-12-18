@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>動画書き出し対応ルーレット抽選ツール (フルHD・音声付き)</title>
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="https://i-navit.github.io/request/favicon.ico" type="image/x-icon">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Noto Sans JP) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+
+        /* Custom scrollbar for textarea */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        textarea::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+
+        textarea::-webkit-scrollbar-thumb {
+            background: #6366f1;
+            border-radius: 4px;
+        }
+
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #818cf8;
+        }
+
+        .stage-container {
+            aspect-ratio: 16 / 9;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 0.75rem;
+        }
+
+        @keyframes pulse-border {
+
+            0%,
+            100% {
+                border-color: rgba(239, 68, 68, 0.8);
+            }
+
+            50% {
+                border-color: rgba(252, 165, 165, 0.3);
+            }
+        }
+
+        .recording-badge {
+            animation: pulse-border 1.5s infinite;
+        }
+    </style>
+</head>
+
+<body class="p-3 sm:p-6">
+
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+            <h1
+                class="text-xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 bg-clip-text text-transparent mb-5 text-center">
+                🎉 ルーレット抽選メーカー
+            </h1>
+            <!-- Info / Format Note -->
+            <div id="infoBox"
+                class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 text-xs text-slate-300 leading-relaxed">
+                <p class="font-bold text-amber-300 mb-1">💡 録画・書き出しについて（フルHD・音声付き）</p>
+                <p id="formatSupportNote">
+                    【フルHD動画で書き出し】を押すと、前後に3秒の余裕を持たせて1920×1080・効果音付きで自動録画・保存されるよ。
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+
+        <!-- Left Sidebar: Controls & Input (4 cols on lg) -->
+        <section
+            class="lg:col-span-4 bg-slate-900/80 backdrop-blur-md border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+            <!-- Title Input -->
+            <div>
+                <label for="lotteryTitle" class="block text-sm font-bold text-slate-200 mb-1.5">
+                    抽選タイトル（任意）
+                </label>
+                <input type="text" id="lotteryTitle" value="大抽選会ルーレット！" placeholder="例：武器配布抽選大会"
+                    class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-600 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm transition">
+            </div>
+
+            <!-- Participants Textarea -->
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label for="participantsInput" class="block text-sm font-bold text-slate-200">
+                        参加者リスト（1行に1名）
+                    </label>
+                    <span id="participantCount"
+                        class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                        10名
+                    </span>
+                </div>
+                <textarea id="participantsInput" rows="7"
+                    class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-600 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm leading-relaxed transition"
+                    placeholder="名前を1行ずつ入力してください">
+@bottin_gaido
+@munichiru
+@Kirbyda345
+@maochi318
+@Maimero770
+@maariyh7
+@080807KA
+@tenkohomu
+@akitokano
+@raopa9256
+@atuz563
+@dol677130
+@seira0625
+@yyuuri11022
+@hima_dayo8
+@hiroto2465
+@iromizusino
+@Pentatchan
+@Runa0701717
+@ABC252910
+@KABOTYA56
+@kannasabu
+@moca_neko
+@yukicheese1
+@RANKA592
+@PIKA02196
+@PIKA02191
+@ononka1207
+@satouriko4
+@RobIoxianc4m9v6o2r
+@moemoe3438
+@Yu_ranran
+@Halhal1713
+@loveflowersaimi
+@1166a01
+fuuko0717
+@Latte1695
+@yuzumaru0903
+@piipupea
+@usapyonsoran
+@yuzunico1113
+@Moka 09260
+@moca25257
+@yuga15828
+@lllzzzccc1
+@2158uiyu
+@dmt325mgpu
+@satuki08
+@NANAMiabc4
+@aaiauae
+@829siokouzi
+@takoyaki252525
+@conopono59414
+@nyapon114514
+@00_1823
+@kaorunsamananoda
+@ctankana23
+@JAEHYUNKAMI
+@mashi_717
+@kkf464
+@sakunn777
+@Cafelacocoa
+＠mao26
+@chiiiiiiiiKawa18
+@10maika
+@2018Miomio
+@da_k584
+                </textarea>
+            </div>
+
+            <!-- Winner Count & Sound -->
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="winnerCount" class="block text-sm font-bold text-slate-200 mb-1.5">
+                        当選人数
+                    </label>
+                    <input type="number" id="winnerCount" min="1" max="10" value="2"
+                        class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-bold text-center transition">
+                </div>
+                <div class="flex flex-col justify-end">
+                    <button type="button" id="soundToggleBtn"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-600 hover:bg-slate-700 text-sm font-bold text-slate-200 flex items-center justify-center gap-2 transition">
+                        <span id="soundIcon">🔊</span>
+                        <span id="soundLabel">効果音 ON</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-2 space-y-2.5">
+                <button type="button" id="resetBtn"
+                    class="w-full py-2.5 px-3 rounded-xl font-bold text-slate-200 bg-slate-700 hover:bg-slate-600 active:scale-[0.98] transition text-sm">
+                    ↺ リセット
+                </button>
+                <button type="button" id="exportVideoBtn"
+                    class="w-full py-3 px-4 rounded-xl font-black text-white bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:from-rose-400 hover:via-pink-400 hover:to-amber-400 shadow-lg shadow-rose-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <span>🎬</span>
+                    <span>フルHD動画で書き出し</span>
+                </button>
+            </div>
+            <div id="statusBadge"
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 self-start sm:self-auto">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400" id="statusDot"></span>
+                <span id="statusText">待機中</span>
+            </div>
+        </section>
+
+        <!-- Right Stage: 16:9 Canvas (8 cols on lg) -->
+        <section class="lg:col-span-8 flex flex-col gap-3">
+            <div class="stage-container w-full bg-slate-950 rounded-xl relative overflow-hidden">
+                <!-- Internal resolution is 1920x1080 (Full HD 16:9) for crisp video export -->
+                <canvas id="lotteryCanvas" width="1920" height="1080" class="cursor-pointer"></canvas>
+            </div>
+
+            <!-- Alert / Toast Area (No alert() used!) -->
+            <div id="toastMessage" class="hidden rounded-xl px-4 py-3 text-sm font-bold border transition-all"></div>
+
+            <!-- Winner History Pill List (Outside Canvas for easy copying) -->
+            <div id="resultSummary" class="hidden bg-slate-900/80 border border-slate-700 rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-sm font-bold text-amber-300">🏆 確定した当選者</h2>
+                    <button type="button" id="copyWinnersBtn"
+                        class="text-xs px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold transition">
+                        📋 結果をコピー
+                    </button>
+                </div>
+                <div id="winnerTags" class="flex flex-wrap gap-2"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * 動画書き出し対応ルーレット抽選ツール (Full HD 1920x1080・前後3秒余裕・音声録画対応)
+         * - ①待機画面の背景に表示される名前を、読み込み時・リスト編集時・リセット時に完全ランダム化
+         * - ②ルーレット回転中の名前の連続・重複（stopIndex前後含む）を完全に防止
+         */
+        (() => {
+            // --- DOM Elements ---
+            const canvas = document.getElementById('lotteryCanvas');
+            const ctx = canvas.getContext('2d');
+            const titleInput = document.getElementById('lotteryTitle');
+            const participantsInput = document.getElementById('participantsInput');
+            const winnerCountInput = document.getElementById('winnerCount');
+            const participantCountBadge = document.getElementById('participantCount');
+            const soundToggleBtn = document.getElementById('soundToggleBtn');
+            const soundIcon = document.getElementById('soundIcon');
+            const soundLabel = document.getElementById('soundLabel');
+            const exportVideoBtn = document.getElementById('exportVideoBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const statusText = document.getElementById('statusText');
+            const statusDot = document.getElementById('statusDot');
+            const statusBadge = document.getElementById('statusBadge');
+            const toastMessage = document.getElementById('toastMessage');
+            const resultSummary = document.getElementById('resultSummary');
+            const winnerTags = document.getElementById('winnerTags');
+            const copyWinnersBtn = document.getElementById('copyWinnersBtn');
+            const formatSupportNote = document.getElementById('formatSupportNote');
+
+            // --- Logical Canvas Constants (1280x720) & Full HD Scale (1.5x -> 1920x1080) ---
+            const W = 1280;
+            const H = 720;
+            const RENDER_SCALE = 1.5; // 1280*1.5 = 1920, 720*1.5 = 1080
+            const ITEM_HEIGHT = 110;
+            const CENTER_Y = H / 2 + 25;
+
+            // --- Recording Margin Constants ---
+            const PRE_RECORD_DELAY = 3.0;      // 録画開始から抽選スタートまでの余裕（秒）
+            const FINALE_RECORD_DURATION = 8.2; // フィナーレ表示時間（元の5.2秒 + 余裕3秒）
+
+            // --- Start Button Hitbox (in Logical Canvas Coordinates) ---
+            const START_BTN = { x: W / 2 - 210, y: H / 2 - 62, w: 420, h: 124, r: 62 };
+
+            // --- Game State ---
+            // States: 'IDLE' | 'PRE_RECORD' | 'CLICKING' | 'SPINNING' | 'REVEAL' | 'FINALE'
+            let state = 'IDLE';
+            let stateTime = 0;
+            let lastTimestamp = 0;
+            let globalTime = 0;
+
+            let allParticipants = [];
+            let idleDisplayParticipants = []; // ① 待機画面の背景表示用シャッフル配列
+            let remainingParticipants = [];
+            let totalWinnersTarget = 3;
+            let winners = [];
+            let currentWinner = null;
+            let currentRound = 0;
+
+            // Roulette Scroll Physics (with Suspenseful Slowdown)
+            let scrollOffset = 0;
+            let startScrollOffset = 0;
+            let targetScrollOffset = 0;
+            let spinDuration = 5.6;
+            let lastTickIndex = -1;
+            let displayList = [];
+
+            // Visual Effects
+            let particles = [];
+            let backgroundStars = [];
+            let flashAlpha = 0;
+            let hoverStartBtn = false;
+
+            // Audio
+            let soundEnabled = true;
+            let audioCtx = null;
+            let audioDestination = null; // 録画用の音声出力ノード
+            let keepAliveOsc = null;     // 録画中の音ズレを防ぐ無音信号用オシレーター
+            let keepAliveGain = null;
+
+            // Video Recording
+            let mediaRecorder = null;
+            let recordedChunks = [];
+            let isRecording = false;
+            let detectedMimeType = '';
+            let detectedExtension = 'webm';
+
+            // --- Utility: Fisher-Yates Shuffle (偏りのない完全ランダムシャッフル) ---
+            function shuffleArray(array) {
+                const arr = [...array];
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            /**
+             * ① 待機画面の背景に表示する名前リストを完全にランダムに再生成する
+             */
+            function refreshIdleDisplayParticipants() {
+                const source = allParticipants.length > 0
+                    ? allParticipants
+                    : ['参加者A', '参加者B', '参加者C', '参加者D', '参加者E'];
+                idleDisplayParticipants = shuffleArray(source);
+            }
+
+            // --- Initialize Background Stars ---
+            for (let i = 0; i < 65; i++) {
+                backgroundStars.push({
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    size: Math.random() * 2.5 + 0.8,
+                    speed: Math.random() * 18 + 6,
+                    alpha: Math.random() * 0.5 + 0.2
+                });
+            }
+
+            // --- Detect Supported Video Format (Prioritize Audio-Capable Codecs) ---
+            function detectVideoFormat() {
+                if (typeof MediaRecorder === 'undefined') {
+                    formatSupportNote.textContent = '※このブラウザはMediaRecorderに未対応です。画面録画機能をご利用ください。';
+                    exportVideoBtn.disabled = true;
+                    exportVideoBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    return;
+                }
+                const candidates = [
+                    { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+                    { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+                    { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+                    { mime: 'video/mp4', ext: 'mp4' },
+                    { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+                    { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+                    { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+                    { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+                    { mime: 'video/webm', ext: 'webm' }
+                ];
+                for (const c of candidates) {
+                    if (MediaRecorder.isTypeSupported(c.mime)) {
+                        detectedMimeType = c.mime;
+                        detectedExtension = c.ext;
+                        break;
+                    }
+                }
+                if (detectedExtension === 'mp4') {
+                    formatSupportNote.textContent = 'キミのブラウザはフルHD (1920×1080) MP4 形式での書き出しに対応してるよ！【フルHD動画で書き出し】ボタンを押すと、効果音付きで自動で録画・保存されるよ☆';
+                } else {
+                    formatSupportNote.textContent = 'キミのブラウザはフルHD (1920×1080) WebM 形式での書き出しに対応してるよ（効果音付き）。MP4が必要な場合は変換ツール等を利用してね☆';
+                }
+            }
+
+            // --- Toast Notification (Safe replacement for alert()) ---
+            let toastTimer = null;
+            function showToast(msg, type = 'info') {
+                clearTimeout(toastTimer);
+                toastMessage.textContent = msg;
+                toastMessage.className = 'rounded-xl px-4 py-3 text-sm font-bold border transition-all';
+                if (type === 'error') {
+                    toastMessage.classList.add('bg-rose-950/90', 'border-rose-500/60', 'text-rose-200');
+                } else if (type === 'success') {
+                    toastMessage.classList.add('bg-emerald-950/90', 'border-emerald-500/60', 'text-emerald-200');
+                } else {
+                    toastMessage.classList.add('bg-indigo-950/90', 'border-indigo-500/60', 'text-indigo-200');
+                }
+                toastTimer = setTimeout(() => {
+                    toastMessage.classList.add('hidden');
+                }, 4000);
+            }
+
+            // --- Status Badge Update ---
+            function setStatus(text, colorClass, isRec = false) {
+                statusText.textContent = text;
+                statusDot.className = `w-2.5 h-2.5 rounded-full ${colorClass}`;
+                if (isRec) {
+                    statusBadge.classList.add('recording-badge');
+                } else {
+                    statusBadge.classList.remove('recording-badge');
+                }
+            }
+
+            // --- Audio Synthesizer (Web Audio API) ---
+            function initAudio() {
+                if (!soundEnabled) return;
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        audioCtx = new AudioContext();
+                        // 録画ストリーム用の音声出力先を作成
+                        if (audioCtx.createMediaStreamDestination) {
+                            audioDestination = audioCtx.createMediaStreamDestination();
+                        }
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => { });
+                }
+            }
+
+            function connectAudioNode(node) {
+                if (!audioCtx) return;
+                node.connect(audioCtx.destination);
+                if (audioDestination) {
+                    node.connect(audioDestination);
+                }
+            }
+
+            function startSilentKeepAlive() {
+                if (!audioCtx || !audioDestination || keepAliveOsc) return;
+                try {
+                    keepAliveOsc = audioCtx.createOscillator();
+                    keepAliveGain = audioCtx.createGain();
+                    keepAliveGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                    keepAliveOsc.connect(keepAliveGain);
+                    keepAliveGain.connect(audioDestination);
+                    keepAliveOsc.start();
+                } catch (e) { }
+            }
+
+            function stopSilentKeepAlive() {
+                if (keepAliveOsc) {
+                    try {
+                        keepAliveOsc.stop();
+                        keepAliveOsc.disconnect();
+                    } catch (e) { }
+                    keepAliveOsc = null;
+                }
+                if (keepAliveGain) {
+                    try {
+                        keepAliveGain.disconnect();
+                    } catch (e) { }
+                    keepAliveGain = null;
+                }
+            }
+
+            function playTickSound(progress = 0) {
+                if (!soundEnabled || !audioCtx) return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const isSlowing = progress > 0.72;
+                    osc.type = isSlowing ? 'sine' : 'triangle';
+
+                    const baseFreq = isSlowing ? 740 + (progress - 0.72) * 450 : 520 + Math.random() * 120;
+                    const duration = isSlowing ? 0.065 : 0.045;
+
+                    osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(isSlowing ? baseFreq * 0.65 : 180, audioCtx.currentTime + duration);
+
+                    gain.gain.setValueAtTime(isSlowing ? 0.11 : 0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                    osc.connect(gain);
+                    connectAudioNode(gain);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + duration + 0.01);
+                } catch (e) { }
+            }
+
+            function playWinnerFanfare() {
+                if (!soundEnabled || !audioCtx) return;
+                try {
+                    const bufferSize = audioCtx.sampleRate * 0.25;
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.2));
+                    }
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = buffer;
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+                    noise.connect(noiseGain);
+                    connectAudioNode(noiseGain);
+                    noise.start();
+
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        const t = audioCtx.currentTime + idx * 0.07;
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.001, t);
+                        gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+                        osc.connect(gain);
+                        connectAudioNode(gain);
+                        osc.start(t);
+                        osc.stop(t + 0.7);
+                    });
+                } catch (e) { }
+            }
+
+            function playGrandFinaleSound() {
+                if (!soundEnabled || !audioCtx) return;
+                try {
+                    const melody = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.51];
+                    const times = [0, 0.1, 0.2, 0.3, 0.48, 0.6, 0.75];
+                    melody.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        const t = audioCtx.currentTime + times[i];
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.001, t);
+                        gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+                        osc.connect(gain);
+                        connectAudioNode(gain);
+                        osc.start(t);
+                        osc.stop(t + 0.85);
+                    });
+                } catch (e) { }
+            }
+
+            // --- Particle System (Confetti & Party Poppers) ---
+            const CONFETTI_COLORS = [
+                '#fbbf24', '#f43f5e', '#38bdf8', '#a855f7',
+                '#4ade80', '#fb923c', '#f472b6', '#ffffff'
+            ];
+
+            function spawnPartyPoppers() {
+                for (let i = 0; i < 65; i++) {
+                    const angle = -Math.PI / 4 + (Math.random() - 0.5) * 0.9;
+                    const speed = 550 + Math.random() * 650;
+                    particles.push({
+                        x: 20,
+                        y: H - 40,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        w: 10 + Math.random() * 10,
+                        h: 6 + Math.random() * 6,
+                        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 14,
+                        gravity: 780,
+                        drag: 0.985,
+                        life: 1,
+                        decay: 0.16 + Math.random() * 0.14
+                    });
+                }
+                for (let i = 0; i < 65; i++) {
+                    const angle = -Math.PI * 3 / 4 + (Math.random() - 0.5) * 0.9;
+                    const speed = 550 + Math.random() * 650;
+                    particles.push({
+                        x: W - 20,
+                        y: H - 40,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        w: 10 + Math.random() * 10,
+                        h: 6 + Math.random() * 6,
+                        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 14,
+                        gravity: 780,
+                        drag: 0.985,
+                        life: 1,
+                        decay: 0.16 + Math.random() * 0.14
+                    });
+                }
+            }
+
+            function spawnFinaleConfetti(count = 4) {
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * W,
+                        y: -20,
+                        vx: (Math.random() - 0.5) * 140,
+                        vy: 140 + Math.random() * 180,
+                        w: 10 + Math.random() * 12,
+                        h: 6 + Math.random() * 8,
+                        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 10,
+                        gravity: 30,
+                        drag: 0.995,
+                        swayPhase: Math.random() * Math.PI * 2,
+                        swaySpeed: 2 + Math.random() * 3,
+                        life: 1,
+                        decay: 0.11
+                    });
+                }
+            }
+
+            // --- Participant Parsing & Validation ---
+            function parseParticipants() {
+                return participantsInput.value
+                    .split(/\r?\n/)
+                    .map(s => s.trim())
+                    .filter(s => s.length > 0);
+            }
+
+            function updateParticipantCount() {
+                const list = parseParticipants();
+                participantCountBadge.textContent = `${list.length}名`;
+                if (state === 'IDLE') {
+                    allParticipants = list;
+                    remainingParticipants = [...list];
+                    refreshIdleDisplayParticipants(); // ① 編集時に背景の名前をランダム再配置
+                }
+            }
+
+            // --- Start / Reset Lottery Flow ---
+            function startLottery(autoRecord = false) {
+                if (state !== 'IDLE' && state !== 'FINALE') return;
+
+                const list = parseParticipants();
+                if (list.length < 1) {
+                    showToast('参加者を1名以上入力してください。', 'error');
+                    return;
+                }
+
+                let targetCount = parseInt(winnerCountInput.value, 10);
+                if (isNaN(targetCount) || targetCount < 1) {
+                    targetCount = 1;
+                    winnerCountInput.value = '1';
+                }
+                if (targetCount > list.length) {
+                    showToast(`当選人数(${targetCount}名)が参加者数(${list.length}名)を超えています。参加者数以下に調整してください。`, 'error');
+                    return;
+                }
+
+                initAudio();
+
+                allParticipants = [...list];
+                remainingParticipants = [...list];
+                totalWinnersTarget = targetCount;
+                winners = [];
+                currentWinner = null;
+                currentRound = 0;
+                particles = [];
+                flashAlpha = 0;
+                resultSummary.classList.add('hidden');
+                winnerTags.innerHTML = '';
+
+                toggleInputsDisabled(true);
+
+                if (autoRecord) {
+                    startRecording();
+                    state = 'PRE_RECORD';
+                    stateTime = 0;
+                    setStatus('録画開始（開始前待機中...）', 'bg-rose-500', true);
+                } else {
+                    state = 'CLICKING';
+                    stateTime = 0;
+                    setStatus('抽選中...', 'bg-amber-400', false);
+                }
+            }
+
+            /**
+             * ② 抽選中のルーレットリスト生成（重複・近接表示を完全に防止）
+             * 画面内に同時に映る範囲（約7枠）はもちろん、人数が多い場合は
+             * 「最低でも (人数 - 1) 枠」離さないと絶対に同じ名前が出ない構造にする
+             */
+            function beginNextRound() {
+                currentRound++;
+                const winnerIdx = Math.floor(Math.random() * remainingParticipants.length);
+                currentWinner = remainingParticipants[winnerIdx];
+
+                // 重複入力があってもルーレット上では1人1回ずつ均等に回るようにユニーク化
+                const pool = remainingParticipants.length > 0
+                    ? [...new Set(remainingParticipants)]
+                    : [currentWinner];
+                const n = pool.length;
+
+                const stopIndex = 52;
+                const totalNeeded = stopIndex + 10;
+
+                if (n === 1) {
+                    // 1人しかいない場合は全員同じ名前
+                    displayList = Array(totalNeeded).fill(pool[0]);
+                } else {
+                    // 1周（全員1回ずつ）を完全にランダムシャッフルした固定サイクルを作成
+                    // その同じサイクルを繰り返すことで、どの連続した n 枠を切り取っても
+                    // 全員がちょうど1回ずつ登場し、同じ名前は必ず「ぴったり n 枠おき」にしか出現しない
+                    const cycle = shuffleArray(pool);
+
+                    // 当選者(currentWinner)が stopIndex(52) に来るようにサイクルの開始位置を逆算
+                    const winnerCycleIdx = cycle.indexOf(currentWinner);
+                    const startOffset = ((winnerCycleIdx - (stopIndex % n)) + n) % n;
+
+                    displayList = [];
+                    for (let i = 0; i < totalNeeded; i++) {
+                        displayList.push(cycle[(startOffset + i) % n]);
+                    }
+                }
+
+                startScrollOffset = 0;
+                scrollOffset = 0;
+                targetScrollOffset = stopIndex * ITEM_HEIGHT;
+                lastTickIndex = -1;
+                spinDuration = 7.2 + Math.random() * 0.6;
+
+                state = 'SPINNING';
+                stateTime = 0;
+            }
+
+            function resetLottery() {
+                if (isRecording) {
+                    stopRecording(false);
+                }
+                state = 'IDLE';
+                stateTime = 0;
+                particles = [];
+                winners = [];
+                currentWinner = null;
+                currentRound = 0;
+                flashAlpha = 0;
+                allParticipants = parseParticipants();
+                remainingParticipants = [...allParticipants];
+                refreshIdleDisplayParticipants(); // ① リセット時に背景の名前をランダム再配置
+                resultSummary.classList.add('hidden');
+                winnerTags.innerHTML = '';
+                toggleInputsDisabled(false);
+                setStatus('待機中', 'bg-emerald-400', false);
+            }
+
+            function toggleInputsDisabled(disabled) {
+                participantsInput.disabled = disabled;
+                winnerCountInput.disabled = disabled;
+                titleInput.disabled = disabled;
+                exportVideoBtn.disabled = disabled;
+                if (disabled) exportVideoBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                else exportVideoBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            function updateWinnerSummaryUI() {
+                resultSummary.classList.remove('hidden');
+                winnerTags.innerHTML = '';
+                winners.forEach((name, idx) => {
+                    const span = document.createElement('span');
+                    span.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold text-sm';
+                    span.textContent = `${idx + 1}. ${name}`;
+                    winnerTags.appendChild(span);
+                });
+            }
+
+            // --- MediaRecorder Video Export (Full HD 12 Mbps + Audio 128 kbps) ---
+            function startRecording() {
+                if (!detectedMimeType) {
+                    showToast('動画録画に対応していないブラウザです。', 'error');
+                    return;
+                }
+                try {
+                    recordedChunks = [];
+                    const canvasStream = canvas.captureStream(60);
+
+                    const tracks = [...canvasStream.getVideoTracks()];
+                    if (soundEnabled && audioDestination) {
+                        startSilentKeepAlive();
+                        tracks.push(...audioDestination.stream.getAudioTracks());
+                    }
+                    const combinedStream = new MediaStream(tracks);
+
+                    const options = {
+                        mimeType: detectedMimeType,
+                        videoBitsPerSecond: 12000000
+                    };
+                    if (soundEnabled && audioDestination) {
+                        options.audioBitsPerSecond = 128000;
+                    }
+
+                    mediaRecorder = new MediaRecorder(combinedStream, options);
+                    mediaRecorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) {
+                            recordedChunks.push(e.data);
+                        }
+                    };
+                    mediaRecorder.onstop = () => {
+                        if (recordedChunks.length === 0) return;
+                        const blob = new Blob(recordedChunks, { type: detectedMimeType });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        const safeTitle = (titleInput.value.trim() || 'roulette').replace(/[\\/:*?"<>|]/g, '_');
+                        const now = new Date();
+                        const ts = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+                        a.href = url;
+                        a.download = `${safeTitle}_FHD_${ts}.${detectedExtension}`;
+                        document.body.appendChild(a);
+                        a.click();
+                        setTimeout(() => {
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(url);
+                        }, 150);
+                        showToast(`フルHD動画(.${detectedExtension})の書き出し処理を開始しました（ダウンロード完了まで数秒お待ちください）。`, 'success');
+                    };
+                    mediaRecorder.start(100);
+                    isRecording = true;
+                    showToast('フルHD録画（音声付き）を開始しました。前後に3秒の余裕を含めて自動保存されます。', 'info');
+                } catch (err) {
+                    console.error('MediaRecorder error:', err);
+                    isRecording = false;
+                    showToast('録画の開始に失敗しました。画面録画をご利用ください。', 'error');
+                }
+            }
+
+            function stopRecording(shouldSave = true) {
+                if (!mediaRecorder || !isRecording) return;
+                try {
+                    if (!shouldSave) {
+                        recordedChunks = [];
+                    }
+                    if (mediaRecorder.state !== 'inactive') {
+                        mediaRecorder.stop();
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+                stopSilentKeepAlive();
+                isRecording = false;
+            }
+
+            // --- Easing Functions ---
+            function easeOutSuspense(t) {
+                return 1 - Math.pow(1 - t, 5);
+            }
+
+            function easeOutBack(t) {
+                const c1 = 1.70158;
+                const c3 = c1 + 1;
+                return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+            }
+
+            // --- Update Loop ---
+            function update(dt) {
+                globalTime += dt;
+                stateTime += dt;
+
+                for (const s of backgroundStars) {
+                    s.y += s.speed * dt;
+                    if (s.y > H) {
+                        s.y = -5;
+                        s.x = Math.random() * W;
+                    }
+                }
+
+                if (flashAlpha > 0) {
+                    flashAlpha = Math.max(0, flashAlpha - dt * 2.2);
+                }
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.vy += p.gravity * dt;
+                    p.vx *= p.drag;
+                    p.vy *= p.drag;
+                    if (p.swayPhase !== undefined) {
+                        p.x += Math.sin(globalTime * p.swaySpeed + p.swayPhase) * 40 * dt;
+                    }
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.rot += p.vRot * dt;
+                    p.life -= p.decay * dt;
+                    if (p.life <= 0 || p.y > H + 60) {
+                        particles.splice(i, 1);
+                    }
+                }
+
+                if (state === 'PRE_RECORD') {
+                    if (stateTime >= PRE_RECORD_DELAY) {
+                        state = 'CLICKING';
+                        stateTime = 0;
+                        setStatus('フルHD録画・抽選中...', 'bg-rose-500', true);
+                    }
+                } else if (state === 'CLICKING') {
+                    if (stateTime >= 0.45) {
+                        beginNextRound();
+                    }
+                } else if (state === 'SPINNING') {
+                    const progress = Math.min(1, stateTime / spinDuration);
+                    const eased = easeOutSuspense(progress);
+                    scrollOffset = startScrollOffset + (targetScrollOffset - startScrollOffset) * eased;
+
+                    const currentIdx = Math.floor((scrollOffset + ITEM_HEIGHT * 0.5) / ITEM_HEIGHT);
+                    if (currentIdx !== lastTickIndex) {
+                        lastTickIndex = currentIdx;
+                        playTickSound(progress);
+                    }
+
+                    if (progress >= 1) {
+                        scrollOffset = targetScrollOffset;
+                        winners.push(currentWinner);
+                        const remIdx = remainingParticipants.indexOf(currentWinner);
+                        if (remIdx !== -1) {
+                            remainingParticipants.splice(remIdx, 1);
+                        }
+                        updateWinnerSummaryUI();
+
+                        flashAlpha = 0.75;
+                        spawnPartyPoppers();
+                        playWinnerFanfare();
+
+                        state = 'REVEAL';
+                        stateTime = 0;
+                    }
+                } else if (state === 'REVEAL') {
+                    if (stateTime >= 3.2) {
+                        if (winners.length < totalWinnersTarget) {
+                            beginNextRound();
+                        } else {
+                            state = 'FINALE';
+                            stateTime = 0;
+                            flashAlpha = 0.85;
+                            spawnPartyPoppers();
+                            playGrandFinaleSound();
+                            toggleInputsDisabled(false);
+                            setStatus(isRecording ? '録画保存待機中...' : '抽選完了！', 'bg-emerald-400', isRecording);
+                        }
+                    }
+                } else if (state === 'FINALE') {
+                    if (Math.random() < 0.7) {
+                        spawnFinaleConfetti(3);
+                    }
+                    if (isRecording && stateTime >= FINALE_RECORD_DURATION) {
+                        stopRecording(true);
+                        setStatus('抽選完了・動画書き出し処理中...', 'bg-emerald-400', false);
+                    }
+                }
+            }
+
+            // --- Drawing Helpers ---
+            function drawRoundedRect(x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+
+            function drawBackground() {
+                const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+                bgGrad.addColorStop(0, '#0f172a');
+                bgGrad.addColorStop(0.45, '#1e1b4b');
+                bgGrad.addColorStop(1, '#3b0764');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, W, H);
+
+                const spot = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 640);
+                spot.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+                spot.addColorStop(0.6, 'rgba(236, 72, 153, 0.10)');
+                spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = spot;
+                ctx.fillRect(0, 0, W, H);
+
+                for (const s of backgroundStars) {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha * (0.6 + 0.4 * Math.sin(globalTime * 2 + s.x))})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+                ctx.lineWidth = 4;
+                drawRoundedRect(18, 18, W - 36, H - 36, 20);
+                ctx.stroke();
+            }
+
+            function drawHeader() {
+                const title = titleInput.value.trim() || 'ルーレット抽選会';
+                ctx.save();
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                ctx.font = '900 42px "Noto Sans JP", sans-serif';
+                ctx.fillStyle = '#fef3c7';
+                ctx.shadowColor = 'rgba(245, 158, 11, 0.45)';
+                ctx.shadowBlur = 18;
+                ctx.fillText(title, W / 2, 74);
+                ctx.shadowBlur = 0;
+
+                if (state === 'SPINNING' || state === 'REVEAL') {
+                    const pillText = totalWinnersTarget > 1
+                        ? ` ${currentRound} 回目 / 全 ${totalWinnersTarget} 名`
+                        : `当選者発表`;
+                    ctx.font = '700 22px "Noto Sans JP", sans-serif';
+                    const tw = ctx.measureText(pillText).width + 44;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                    ctx.lineWidth = 2;
+                    drawRoundedRect(W / 2 - tw / 2, 108, tw, 40, 20);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillText(pillText, W / 2, 129);
+                }
+                ctx.restore();
+            }
+
+            function drawIdleScreen() {
+                ctx.save();
+                ctx.globalAlpha = 0.14;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = '700 54px "Noto Sans JP", sans-serif';
+                ctx.fillStyle = '#e2e8f0';
+                // ① シャッフル済みの背景用リストから描画
+                const sample = idleDisplayParticipants.length > 0
+                    ? idleDisplayParticipants
+                    : ['参加者A', '参加者B', '参加者C', '参加者D', '参加者E'];
+                for (let i = -2; i <= 2; i++) {
+                    const name = sample[(i + sample.length * 5) % sample.length];
+                    ctx.fillText(name, W / 2, CENTER_Y + i * ITEM_HEIGHT);
+                }
+                ctx.restore();
+
+                const scale = hoverStartBtn ? 1.05 : 1 + Math.sin(globalTime * 3.5) * 0.025;
+                ctx.save();
+                ctx.translate(W / 2, H / 2);
+                ctx.scale(scale, scale);
+
+                ctx.shadowColor = 'rgba(244, 63, 94, 0.75)';
+                ctx.shadowBlur = 35;
+
+                const btnGrad = ctx.createLinearGradient(-210, -62, 210, 62);
+                btnGrad.addColorStop(0, '#f43f5e');
+                btnGrad.addColorStop(0.5, '#ec4899');
+                btnGrad.addColorStop(1, '#f59e0b');
+                ctx.fillStyle = btnGrad;
+                drawRoundedRect(-210, -62, 420, 124, 62);
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.lineWidth = 4;
+                drawRoundedRect(-210, -62, 420, 124, 62);
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                drawRoundedRect(-190, -52, 380, 44, 22);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 48px "Noto Sans JP", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('抽選スタート', 0, 2);
+                ctx.restore();
+
+                const bob = Math.sin(globalTime * 6) * 14;
+                ctx.save();
+                ctx.translate(W / 2 + 125, H / 2 + 78 + bob);
+                ctx.rotate(-0.18);
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                ctx.shadowBlur = 18;
+                ctx.font = '112px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('👆', 0, 0);
+                ctx.restore();
+            }
+
+            function drawClickingTransition() {
+                const t = Math.min(1, stateTime / 0.45);
+                const scale = Math.max(0, 1 - t * 1.15);
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, 1 - t * 1.4);
+                ctx.translate(W / 2, H / 2);
+                ctx.scale(scale, scale);
+                const btnGrad = ctx.createLinearGradient(-210, -62, 210, 62);
+                btnGrad.addColorStop(0, '#fbbf24');
+                btnGrad.addColorStop(1, '#f43f5e');
+                ctx.fillStyle = btnGrad;
+                drawRoundedRect(-210, -62, 420, 124, 62);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 48px "Noto Sans JP", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('抽選スタート', 0, 2);
+                ctx.restore();
+            }
+
+            function drawRouletteDrum() {
+                const drumW = 920;
+                const drumH = 440;
+                const drumX = (W - drumW) / 2;
+                const drumY = CENTER_Y - drumH / 2;
+
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 3;
+                drawRoundedRect(drumX, drumY, drumW, drumH, 28);
+                ctx.fill();
+                ctx.stroke();
+
+                drawRoundedRect(drumX + 4, drumY + 4, drumW - 8, drumH - 8, 24);
+                ctx.clip();
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const startIdx = Math.max(0, Math.floor(scrollOffset / ITEM_HEIGHT) - 3);
+                const endIdx = Math.min(displayList.length - 1, Math.floor(scrollOffset / ITEM_HEIGHT) + 3);
+
+                for (let i = startIdx; i <= endIdx; i++) {
+                    const y = CENTER_Y + (scrollOffset - i * ITEM_HEIGHT);
+                    const dist = Math.abs(y - CENTER_Y);
+                    if (dist > drumH / 2 + ITEM_HEIGHT) continue;
+
+                    const norm = Math.max(0, 1 - dist / (drumH / 2 + 20));
+                    const isCenter = dist < ITEM_HEIGHT * 0.42;
+
+                    ctx.save();
+                    ctx.globalAlpha = 0.2 + norm * 0.8;
+                    const fontSize = isCenter ? 68 : 42 + norm * 16;
+                    ctx.font = `${isCenter ? '900' : '700'} ${Math.round(fontSize)}px "Noto Sans JP", sans-serif`;
+                    ctx.fillStyle = isCenter ? '#fde68a' : '#e2e8f0';
+                    ctx.fillText(displayList[i], W / 2, y);
+                    ctx.restore();
+                }
+
+                const topFade = ctx.createLinearGradient(0, drumY, 0, drumY + 120);
+                topFade.addColorStop(0, 'rgba(15, 23, 42, 0.96)');
+                topFade.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                ctx.fillStyle = topFade;
+                ctx.fillRect(drumX, drumY, drumW, 120);
+
+                const botFade = ctx.createLinearGradient(0, drumY + drumH - 120, 0, drumY + drumH);
+                botFade.addColorStop(0, 'rgba(15, 23, 42, 0)');
+                botFade.addColorStop(1, 'rgba(15, 23, 42, 0.96)');
+                ctx.fillStyle = botFade;
+                ctx.fillRect(drumX, drumY + drumH - 120, drumW, 120);
+                ctx.restore();
+
+                const frameW = drumW + 30;
+                const frameH = ITEM_HEIGHT + 24;
+                const frameX = (W - frameW) / 2;
+                const frameY = CENTER_Y - frameH / 2;
+
+                ctx.save();
+                ctx.shadowColor = '#f59e0b';
+                ctx.shadowBlur = 28;
+                const frameGrad = ctx.createLinearGradient(frameX, frameY, frameX + frameW, frameY + frameH);
+                frameGrad.addColorStop(0, '#fbbf24');
+                frameGrad.addColorStop(0.5, '#f43f5e');
+                frameGrad.addColorStop(1, '#fbbf24');
+                ctx.strokeStyle = frameGrad;
+                ctx.lineWidth = 6;
+                drawRoundedRect(frameX, frameY, frameW, frameH, 22);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.moveTo(frameX - 28, CENTER_Y - 18);
+                ctx.lineTo(frameX + 4, CENTER_Y);
+                ctx.lineTo(frameX - 28, CENTER_Y + 18);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(frameX + frameW + 28, CENTER_Y - 18);
+                ctx.lineTo(frameX + frameW - 4, CENTER_Y);
+                ctx.lineTo(frameX + frameW + 28, CENTER_Y + 18);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawWinnerReveal() {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+                ctx.fillRect(0, 0, W, H);
+
+                const zoomT = Math.min(1, stateTime / 0.55);
+                const scale = easeOutBack(zoomT);
+
+                ctx.save();
+                ctx.translate(W / 2, CENTER_Y);
+                ctx.scale(scale, scale);
+
+                ctx.save();
+                ctx.rotate(globalTime * 0.6);
+                for (let i = 0; i < 12; i++) {
+                    ctx.rotate(Math.PI / 6);
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(251, 191, 36, 0.12)' : 'rgba(244, 63, 94, 0.08)';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(-55, -480);
+                    ctx.lineTo(55, -480);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                const cardW = 920;
+                const cardH = 260;
+                ctx.shadowColor = 'rgba(251, 191, 36, 0.75)';
+                ctx.shadowBlur = 45;
+                const cardGrad = ctx.createLinearGradient(-cardW / 2, -cardH / 2, cardW / 2, cardH / 2);
+                cardGrad.addColorStop(0, '#1e1b4b');
+                cardGrad.addColorStop(0.5, '#312e81');
+                cardGrad.addColorStop(1, '#1e1b4b');
+                ctx.fillStyle = cardGrad;
+                drawRoundedRect(-cardW / 2, -cardH / 2, cardW, cardH, 36);
+                ctx.fill();
+
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 8;
+                drawRoundedRect(-cardW / 2, -cardH / 2, cardW, cardH, 36);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.font = '900 32px "Noto Sans JP", sans-serif';
+                ctx.fillStyle = '#fde68a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🎉 当選決定！ 🎉', 0, -68);
+
+                const nameText = currentWinner || '';
+                const maxFont = nameText.length > 10 ? 74 : (nameText.length > 6 ? 94 : 112);
+                ctx.font = `900 ${maxFont}px "Noto Sans JP", sans-serif`;
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = 'rgba(244, 63, 94, 0.8)';
+                ctx.shadowBlur = 24;
+                ctx.fillText(nameText, 0, 28, cardW - 80);
+
+                ctx.restore();
+            }
+
+            function drawGrandFinale() {
+                const enterT = Math.min(1, stateTime / 0.65);
+                const popScale = easeOutBack(enterT);
+
+                ctx.save();
+                ctx.translate(W / 2, 165);
+                ctx.scale(popScale, popScale);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = '900 84px "Noto Sans JP", sans-serif';
+
+                const textGrad = ctx.createLinearGradient(-350, 0, 350, 0);
+                textGrad.addColorStop(0, '#fde047');
+                textGrad.addColorStop(0.5, '#f472b6');
+                textGrad.addColorStop(1, '#38bdf8');
+                ctx.fillStyle = textGrad;
+                ctx.shadowColor = 'rgba(251, 191, 36, 0.7)';
+                ctx.shadowBlur = 32;
+                ctx.fillText('当選おめでとう！', 0, 0);
+                ctx.restore();
+
+                const count = winners.length;
+                const cols = count === 1 ? 1 : (count <= 4 ? 2 : 3);
+                const rows = Math.ceil(count / cols);
+
+                const areaTop = 260;
+                const areaH = 380;
+                const gapX = 32;
+                const gapY = 24;
+                const cardW = cols === 1 ? 760 : (cols === 2 ? 460 : 340);
+                const cardH = rows === 1 ? 180 : (rows === 2 ? 120 : 88);
+
+                const totalGridH = rows * cardH + (rows - 1) * gapY;
+                const startY = areaTop + (areaH - totalGridH) / 2;
+
+                winners.forEach((name, idx) => {
+                    const r = Math.floor(idx / cols);
+                    const c = idx % cols;
+                    const itemsInRow = (r === rows - 1 && count % cols !== 0) ? count % cols : cols;
+                    const rowW = itemsInRow * cardW + (itemsInRow - 1) * gapX;
+                    const startX = (W - rowW) / 2;
+
+                    const x = startX + c * (cardW + gapX);
+                    const y = startY + r * (cardH + gapY);
+
+                    ctx.save();
+                    const delay = idx * 0.08;
+                    const localT = Math.min(1, Math.max(0, (stateTime - delay) / 0.45));
+                    const s = easeOutBack(localT);
+                    ctx.translate(x + cardW / 2, y + cardH / 2);
+                    ctx.scale(s, s);
+
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 4;
+                    ctx.shadowColor = 'rgba(251, 191, 36, 0.4)';
+                    ctx.shadowBlur = 18;
+                    drawRoundedRect(-cardW / 2, -cardH / 2, cardW, cardH, 22);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const fSize = cols === 1 ? 76 : (cols === 2 ? 48 : 34);
+                    ctx.font = `900 ${fSize}px "Noto Sans JP", sans-serif`;
+                    ctx.fillText(name, 0, 2, cardW - 44);
+
+                    ctx.font = `${cols === 1 ? 36 : 24}px sans-serif`;
+                    ctx.fillText('👑', -cardW / 2 + 28, -cardH / 2 + 24);
+                    ctx.restore();
+                });
+            }
+
+            function drawParticles() {
+                for (const p of particles) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                }
+            }
+
+            // --- Main Render Loop ---
+            function render(timestamp) {
+                if (!lastTimestamp) lastTimestamp = timestamp;
+                const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+                lastTimestamp = timestamp;
+
+                update(dt);
+
+                ctx.save();
+                ctx.scale(RENDER_SCALE, RENDER_SCALE);
+
+                drawBackground();
+                drawHeader();
+
+                if (state === 'IDLE' || state === 'PRE_RECORD') {
+                    drawIdleScreen();
+                } else if (state === 'CLICKING') {
+                    drawClickingTransition();
+                } else if (state === 'SPINNING') {
+                    drawRouletteDrum();
+                } else if (state === 'REVEAL') {
+                    drawRouletteDrum();
+                    drawWinnerReveal();
+                } else if (state === 'FINALE') {
+                    drawGrandFinale();
+                }
+
+                drawParticles();
+
+                if (flashAlpha > 0) {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+                    ctx.fillRect(0, 0, W, H);
+                }
+
+                ctx.restore();
+
+                requestAnimationFrame(render);
+            }
+
+            // --- Canvas Coordinate Helper ---
+            function getCanvasCoords(e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = W / rect.width;
+                const scaleY = H / rect.height;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) * scaleX,
+                    y: (clientY - rect.top) * scaleY
+                };
+            }
+
+            function isInsideStartBtn(x, y) {
+                return x >= START_BTN.x && x <= START_BTN.x + START_BTN.w &&
+                    y >= START_BTN.y && y <= START_BTN.y + START_BTN.h;
+            }
+
+            // --- Event Listeners ---
+            canvas.addEventListener('mousemove', (e) => {
+                if (state === 'IDLE') {
+                    const pos = getCanvasCoords(e);
+                    hoverStartBtn = isInsideStartBtn(pos.x, pos.y);
+                    canvas.style.cursor = hoverStartBtn ? 'pointer' : 'default';
+                } else {
+                    hoverStartBtn = false;
+                    canvas.style.cursor = 'default';
+                }
+            });
+
+            canvas.addEventListener('click', (e) => {
+                if (state === 'IDLE') {
+                    const pos = getCanvasCoords(e);
+                    if (isInsideStartBtn(pos.x, pos.y)) {
+                        startLottery(false);
+                    }
+                }
+            });
+
+            participantsInput.addEventListener('input', updateParticipantCount);
+
+            soundToggleBtn.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+                soundLabel.textContent = soundEnabled ? '効果音 ON' : '効果音 OFF';
+                if (soundEnabled) initAudio();
+            });
+
+            exportVideoBtn.addEventListener('click', () => startLottery(true));
+            resetBtn.addEventListener('click', resetLottery);
+
+            copyWinnersBtn.addEventListener('click', () => {
+                if (winners.length === 0) return;
+                const text = winners.join('\n');
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('当選者リストをクリップボードにコピーしました！', 'success');
+                } catch (err) {
+                    showToast('コピーに失敗しました。', 'error');
+                }
+                document.body.removeChild(ta);
+            });
+
+            // --- Boot ---
+            window.addEventListener('load', () => {
+                detectVideoFormat();
+                updateParticipantCount(); // 読み込み時にカウント更新＆背景のランダムシャッフルを実行
+                requestAnimationFrame(render);
+            });
+        })();
+    </script>
+</body>
+
+</html>
