@@ -236,16 +236,18 @@ fuuko0717
             <!-- Alert / Toast Area (No alert() used!) -->
             <div id="toastMessage" class="hidden rounded-xl px-4 py-3 text-sm font-bold border transition-all"></div>
 
-            <!-- Winner History Pill List (Outside Canvas for easy copying) -->
-            <div id="resultSummary" class="hidden bg-slate-900/80 border border-slate-700 rounded-2xl p-4">
+            <!-- Winner History Pill List (Always visible from the start) -->
+            <div id="resultSummary" class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4">
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-sm font-bold text-amber-300">🏆 確定した当選者</h2>
-                    <button type="button" id="copyWinnersBtn"
-                        class="text-xs px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold transition">
+                    <button type="button" id="copyWinnersBtn" disabled
+                        class="text-xs px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold transition disabled:opacity-40 disabled:cursor-not-allowed">
                         📋 結果をコピー
                     </button>
                 </div>
-                <div id="winnerTags" class="flex flex-wrap gap-2"></div>
+                <div id="winnerTags" class="flex flex-wrap gap-2 min-h-[2.25rem] items-center">
+                    <span class="text-xs text-slate-400">まだ当選者はいません</span>
+                </div>
             </div>
         </section>
     </main>
@@ -255,6 +257,7 @@ fuuko0717
          * 動画書き出し対応ルーレット抽選ツール (Full HD 1920x1080・前後3秒余裕・音声録画対応)
          * - ①待機画面の背景に表示される名前を、読み込み時・リスト編集時・リセット時に完全ランダム化
          * - ②ルーレット回転中の名前の連続・重複（stopIndex前後含む）を完全に防止
+         * - ③「確定した当選者」ボックスを最初から常時表示し、全員確定後にコピーボタンを有効化
          */
         (() => {
             // --- DOM Elements ---
@@ -678,6 +681,29 @@ fuuko0717
                 }
             }
 
+            // --- Winner Summary UI (Always visible box) ---
+            function updateWinnerSummaryUI() {
+                winnerTags.innerHTML = '';
+                if (winners.length === 0) {
+                    const emptySpan = document.createElement('span');
+                    emptySpan.className = 'text-xs text-slate-400';
+                    emptySpan.textContent = 'まだ当選者はいません';
+                    winnerTags.appendChild(emptySpan);
+                    copyWinnersBtn.disabled = true;
+                    return;
+                }
+
+                // 当選者が全員確定したときのみコピーボタンを有効化
+                copyWinnersBtn.disabled = winners.length < totalWinnersTarget;
+
+                winners.forEach((name, idx) => {
+                    const span = document.createElement('span');
+                    span.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold text-sm';
+                    span.textContent = `${idx + 1}. ${name}`;
+                    winnerTags.appendChild(span);
+                });
+            }
+
             // --- Start / Reset Lottery Flow ---
             function startLottery(autoRecord = false) {
                 if (state !== 'IDLE' && state !== 'FINALE') return;
@@ -708,8 +734,7 @@ fuuko0717
                 currentRound = 0;
                 particles = [];
                 flashAlpha = 0;
-                resultSummary.classList.add('hidden');
-                winnerTags.innerHTML = '';
+                updateWinnerSummaryUI();
 
                 toggleInputsDisabled(true);
 
@@ -787,8 +812,7 @@ fuuko0717
                 allParticipants = parseParticipants();
                 remainingParticipants = [...allParticipants];
                 refreshIdleDisplayParticipants(); // ① リセット時に背景の名前をランダム再配置
-                resultSummary.classList.add('hidden');
-                winnerTags.innerHTML = '';
+                updateWinnerSummaryUI();
                 toggleInputsDisabled(false);
                 setStatus('待機中', 'bg-emerald-400', false);
             }
@@ -800,17 +824,6 @@ fuuko0717
                 exportVideoBtn.disabled = disabled;
                 if (disabled) exportVideoBtn.classList.add('opacity-50', 'cursor-not-allowed');
                 else exportVideoBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-            }
-
-            function updateWinnerSummaryUI() {
-                resultSummary.classList.remove('hidden');
-                winnerTags.innerHTML = '';
-                winners.forEach((name, idx) => {
-                    const span = document.createElement('span');
-                    span.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold text-sm';
-                    span.textContent = `${idx + 1}. ${name}`;
-                    winnerTags.appendChild(span);
-                });
             }
 
             // --- MediaRecorder Video Export (Full HD 12 Mbps + Audio 128 kbps) ---
@@ -1499,6 +1512,7 @@ fuuko0717
             window.addEventListener('load', () => {
                 detectVideoFormat();
                 updateParticipantCount(); // 読み込み時にカウント更新＆背景のランダムシャッフルを実行
+                updateWinnerSummaryUI();  // 初期状態（「まだ当選者はいません」・コピーボタン無効）を反映
                 requestAnimationFrame(render);
             });
         })();
