@@ -515,59 +515,64 @@ fuuko0717
             function playTickSound(progress = 0) {
                 if (!soundEnabled || !audioCtx) return;
                 try {
+                    const t = audioCtx.currentTime;
+                    // No.7: 重厚ドラムロール風（スネア連打で緊張感UP）
+                    const bufferSize = Math.floor(audioCtx.sampleRate * 0.05);
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const bp = audioCtx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.frequency.value = 1100;
+                    bp.Q.value = 1.2;
+
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(0.14 + progress * 0.08, t);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+
+                    noise.connect(bp);
+                    bp.connect(noiseGain);
+                    connectAudioNode(noiseGain);
+                    noise.start(t);
+
                     const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    const isSlowing = progress > 0.72;
-                    osc.type = isSlowing ? 'sine' : 'triangle';
+                    const oscGain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, t);
+                    osc.frequency.exponentialRampToValueAtTime(110, t + 0.03);
+                    oscGain.gain.setValueAtTime(0.09, t);
+                    oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
 
-                    const baseFreq = isSlowing ? 740 + (progress - 0.72) * 450 : 520 + Math.random() * 120;
-                    const duration = isSlowing ? 0.065 : 0.045;
-
-                    osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(isSlowing ? baseFreq * 0.65 : 180, audioCtx.currentTime + duration);
-
-                    gain.gain.setValueAtTime(isSlowing ? 0.11 : 0.08, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-
-                    osc.connect(gain);
-                    connectAudioNode(gain);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + duration + 0.01);
+                    osc.connect(oscGain);
+                    connectAudioNode(oscGain);
+                    osc.start(t);
+                    osc.stop(t + 0.04);
                 } catch (e) { }
             }
 
             function playWinnerFanfare() {
                 if (!soundEnabled || !audioCtx) return;
                 try {
-                    const bufferSize = audioCtx.sampleRate * 0.25;
-                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-                    const data = buffer.getChannelData(0);
-                    for (let i = 0; i < bufferSize; i++) {
-                        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.2));
-                    }
-                    const noise = audioCtx.createBufferSource();
-                    noise.buffer = buffer;
-                    const noiseGain = audioCtx.createGain();
-                    noiseGain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-                    noiseGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
-                    noise.connect(noiseGain);
-                    connectAudioNode(noiseGain);
-                    noise.start();
-
-                    const notes = [523.25, 659.25, 783.99, 1046.50];
-                    notes.forEach((freq, idx) => {
+                    // No.9: ジャズ・おしゃれフィニッシュ（メジャー7th和音）
+                    const notes = [392.0, 493.88, 587.33, 659.25, 783.99];
+                    notes.forEach((freq, i) => {
                         const osc = audioCtx.createOscillator();
                         const gain = audioCtx.createGain();
-                        osc.type = 'sine';
-                        const t = audioCtx.currentTime + idx * 0.07;
+                        osc.type = 'triangle';
+                        const t = audioCtx.currentTime + i * 0.06;
                         osc.frequency.setValueAtTime(freq, t);
                         gain.gain.setValueAtTime(0.001, t);
-                        gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
-                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+                        gain.gain.linearRampToValueAtTime(0.13, t + 0.015);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
                         osc.connect(gain);
                         connectAudioNode(gain);
                         osc.start(t);
-                        osc.stop(t + 0.7);
+                        osc.stop(t + 0.88);
                     });
                 } catch (e) { }
             }
@@ -575,22 +580,77 @@ fuuko0717
             function playGrandFinaleSound() {
                 if (!soundEnabled || !audioCtx) return;
                 try {
-                    const melody = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.51];
-                    const times = [0, 0.1, 0.2, 0.3, 0.48, 0.6, 0.75];
-                    melody.forEach((freq, i) => {
+                    const t = audioCtx.currentTime;
+
+                    // 共通ノイズバッファ生成（クラッカー＆シンバル用）
+                    const createNoiseBuffer = (duration) => {
+                        const size = Math.floor(audioCtx.sampleRate * duration);
+                        const buffer = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
+                        return buffer;
+                    };
+
+                    const playPopNoise = (time, vol = 0.22) => {
+                        const src = audioCtx.createBufferSource();
+                        src.buffer = createNoiseBuffer(0.25);
+                        const filter = audioCtx.createBiquadFilter();
+                        filter.type = 'highpass';
+                        filter.frequency.value = 600;
+                        const g = audioCtx.createGain();
+                        g.gain.setValueAtTime(vol, time);
+                        g.gain.exponentialRampToValueAtTime(0.001, time + 0.24);
+                        src.connect(filter);
+                        filter.connect(g);
+                        connectAudioNode(g);
+                        src.start(time);
+                    };
+
+                    const playCymbal = (time, vol = 0.14, dur = 1.4) => {
+                        const src = audioCtx.createBufferSource();
+                        src.buffer = createNoiseBuffer(dur);
+                        const filter = audioCtx.createBiquadFilter();
+                        filter.type = 'highpass';
+                        filter.frequency.value = 3200;
+                        const g = audioCtx.createGain();
+                        g.gain.setValueAtTime(0.001, time);
+                        g.gain.linearRampToValueAtTime(vol, time + 0.015);
+                        g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+                        src.connect(filter);
+                        filter.connect(g);
+                        connectAudioNode(g);
+                        src.start(time);
+                    };
+
+                    const playTone = (freq, startTime, duration, type = 'triangle', vol = 0.08) => {
                         const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'triangle';
-                        const t = audioCtx.currentTime + times[i];
-                        osc.frequency.setValueAtTime(freq, t);
-                        gain.gain.setValueAtTime(0.001, t);
-                        gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
-                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
-                        osc.connect(gain);
-                        connectAudioNode(gain);
-                        osc.start(t);
-                        osc.stop(t + 0.85);
-                    });
+                        const g = audioCtx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, startTime);
+                        g.gain.setValueAtTime(0.001, startTime);
+                        g.gain.linearRampToValueAtTime(vol, startTime + 0.018);
+                        g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+                        osc.connect(g);
+                        connectAudioNode(g);
+                        osc.start(startTime);
+                        osc.stop(startTime + duration + 0.03);
+                    };
+
+                    const playChord = (freqs, time, dur) => {
+                        freqs.forEach(f => {
+                            playTone(f, time, dur, 'triangle', 0.08);
+                            playTone(f, time, dur, 'sawtooth', 0.035);
+                        });
+                    };
+
+                    // No.17: フェス・フィナーレ！
+                    playPopNoise(t, 0.25);
+                    playPopNoise(t + 0.45, 0.2);
+                    playChord([261.63, 329.63, 392.0, 523.25], t, 0.2);
+                    playChord([349.23, 440.0, 523.25, 698.46], t + 0.22, 0.2);
+                    playChord([392.0, 493.88, 587.33, 783.99], t + 0.44, 0.22);
+                    playChord([261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5], t + 0.68, 1.5);
+                    playCymbal(t + 0.68, 0.14, 1.4);
                 } catch (e) { }
             }
 
