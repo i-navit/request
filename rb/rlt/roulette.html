@@ -103,7 +103,7 @@
             <!-- Title Input -->
             <div>
                 <label for="lotteryTitle" class="block text-sm font-bold text-slate-200 mb-1.5">
-                    抽選タイトルを入力してね
+                    タイトルを入力してね
                 </label>
                 <input type="text" id="lotteryTitle" value="大抽選会ルーレット！" placeholder="例：武器配布抽選大会"
                     class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-600 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm transition">
@@ -129,13 +129,13 @@
 @demo_Mango
 @demo_Lemon
 @demo_Melon
-@demo_Matcha
+@demo_Parfait
 @demo_Honey
 @demo_Cream
 @demo_Pudding
 @demo_Cookie
-@demo_Tart
-@demo_Mochi
+@demo_Cherry
+@demo_Scone
 @demo_Donut
 @demo_Waffle
 @demo_Crepe
@@ -145,9 +145,9 @@
 @demo_Grape
 @demo_Plum
 @demo_Kiwi
-@demo_Fig
+@demo_Banana
 @demo_Lime
-@demo_Pear
+@demo_Rusk
 @demo_Cocoa
 @demo_Caramel
 @demo_Mint
@@ -345,7 +345,7 @@
             // --- Detect Supported Video Format ---
             function detectVideoFormat() {
                 if (typeof MediaRecorder === 'undefined') {
-                    formatSupportNote.textContent = '※このブラウザはMediaRecorderに未対応です。画面録画機能をご利用ください。';
+                    formatSupportNote.textContent = '※このブラウザはMediaRecorderに未対応だよ🥺';
                     exportVideoBtn.disabled = true;
                     exportVideoBtn.classList.add('opacity-50', 'cursor-not-allowed');
                     return;
@@ -860,7 +860,7 @@
             // --- MediaRecorder Video Export ---
             function startRecording() {
                 if (!detectedMimeType) {
-                    showToast('動画録画に対応していないブラウザです。', 'error');
+                    showToast('動画録画に対応していないブラウザだよ🥺', 'error');
                     return;
                 }
                 try {
@@ -904,7 +904,7 @@
                             document.body.removeChild(a);
                             URL.revokeObjectURL(url);
                         }, 150);
-                        setStatus('動画の保存を開始！', 'bg-emerald-400', false);
+                        setStatus('動画の保存を開始', 'bg-emerald-400', false);
                         showToast(`フルHD動画(.${detectedExtension})を保存したよ。ダウンロード一覧を確認してね🤩`, 'success');
                         setTimeout(() => {
                             if (state === 'FINALE' && !isRecording) {
@@ -1092,7 +1092,7 @@
             }
 
             function drawHeader() {
-                const title = titleInput.value.trim() || 'ルーレット抽選会';
+                const title = titleInput.value.trim() || '抽選会ルーレット';
                 ctx.save();
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
