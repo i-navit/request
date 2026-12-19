@@ -93,6 +93,7 @@
         </div>
     </header>
 
+    <!-- Created by Chiru, Assistant of Bottin guide. -->
     <!-- Main Layout -->
     <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
@@ -102,7 +103,7 @@
             <!-- Title Input -->
             <div>
                 <label for="lotteryTitle" class="block text-sm font-bold text-slate-200 mb-1.5">
-                    抽選タイトル（任意）
+                    抽選タイトルを入力してね
                 </label>
                 <input type="text" id="lotteryTitle" value="大抽選会ルーレット！" placeholder="例：武器配布抽選大会"
                     class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-600 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm transition">
@@ -121,75 +122,36 @@
                 </div>
                 <textarea id="participantsInput" rows="7"
                     class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-600 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm leading-relaxed transition"
-                    placeholder="名前を1行ずつ入力してください">
-@bottin_gaido
-@munichiru
-@Kirbyda345
-@maochi318
-@Maimero770
-@maariyh7
-@080807KA
-@tenkohomu
-@akitokano
-@raopa9256
-@atuz563
-@dol677130
-@seira0625
-@yyuuri11022
-@hima_dayo8
-@hiroto2465
-@iromizusino
-@Pentatchan
-@Runa0701717
-@ABC252910
-@KABOTYA56
-@kannasabu
-@moca_neko
-@yukicheese1
-@RANKA592
-@PIKA02196
-@PIKA02191
-@ononka1207
-@satouriko4
-@RobIoxianc4m9v6o2r
-@moemoe3438
-@Yu_ranran
-@Halhal1713
-@loveflowersaimi
-@1166a01
-@fuuko0717
-@Latte1695
-@yuzumaru0903
-@piipupea
-@usapyonsoran
-@yuzunico1113
-@Moka 09260
-@moca25257
-@yuga15828
-@lllzzzccc1
-@2158uiyu
-@dmt325mgpu
-@satuki08
-@NANAMiabc4
-@aaiauae
-@829siokouzi
-@takoyaki252525
-@conopono59414
-@nyapon114514
-@00_1823
-@kaorunsamananoda
-@ctankana23
-@JAEHYUNKAMI
-@mashi_717
-@kkf464
-@sakunn777
-@Cafelacocoa
-@mao26
-@chiiiiiiiiKawa18
-@10maika
-@2018Miomio
-@da_k584
-                </textarea>
+                    placeholder="名前を1行ずつ入力してね">@demo_Choco
+@demo_Milk
+@demo_Berry
+@demo_Peach
+@demo_Mango
+@demo_Lemon
+@demo_Melon
+@demo_Matcha
+@demo_Honey
+@demo_Cream
+@demo_Pudding
+@demo_Cookie
+@demo_Tart
+@demo_Mochi
+@demo_Donut
+@demo_Waffle
+@demo_Crepe
+@demo_Cake
+@demo_Jelly
+@demo_Apple
+@demo_Grape
+@demo_Plum
+@demo_Kiwi
+@demo_Fig
+@demo_Lime
+@demo_Pear
+@demo_Cocoa
+@demo_Caramel
+@demo_Mint
+@demo_Sugar</textarea>
             </div>
 
             <!-- Winner Count & Sound -->
@@ -198,7 +160,7 @@
                     <label for="winnerCount" class="block text-sm font-bold text-slate-200 mb-1.5">
                         当選人数
                     </label>
-                    <!-- キーボード入力不可のプルダウン形式（最大数を変えたい場合は option を増減してください） -->
+                    <!-- キーボード入力不可のプルダウン形式（最大数を変えたい場合は option を増減する） -->
                     <select id="winnerCount"
                         class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-bold text-center transition cursor-pointer">
                         <option value="1">1</option>
@@ -261,7 +223,7 @@
                     </button>
                 </div>
                 <div id="winnerTags" class="flex flex-wrap gap-2">
-                    <p class="text-xs text-slate-400">まだ当選者はいません</p>
+                    <p class="text-xs text-slate-400">まだ当選者はいないよ</p>
                 </div>
             </div>
         </section>
@@ -759,7 +721,7 @@
             }
 
             function renderEmptyWinnersPlaceholder() {
-                winnerTags.innerHTML = '<p class="text-xs text-slate-400">まだ当選者はいません</p>';
+                winnerTags.innerHTML = '<p class="text-xs text-slate-400">まだ当選者はいないよ</p>';
                 setCopyButtonEnabled(false);
             }
 
@@ -779,7 +741,7 @@
                     winnerCountInput.value = '1';
                 }
                 if (targetCount > list.length) {
-                    showToast(`当選人数(${targetCount}名)が参加者数(${list.length}名)を超えています。参加者数以下に調整してください。`, 'error');
+                    showToast(`あれ？当選人数(${targetCount}名)が参加者数(${list.length}名)を超えてるよ🙄参加者数以下に調整してね。`, 'error');
                     return;
                 }
 
@@ -942,8 +904,8 @@
                             document.body.removeChild(a);
                             URL.revokeObjectURL(url);
                         }, 150);
-                        setStatus('動画の保存を開始しました！', 'bg-emerald-400', false);
-                        showToast(`フルHD動画(.${detectedExtension})の保存を開始しました！ダウンロード一覧をご確認ください。`, 'success');
+                        setStatus('動画の保存を開始！', 'bg-emerald-400', false);
+                        showToast(`フルHD動画(.${detectedExtension})を保存したよ。ダウンロード一覧を確認してね🤩`, 'success');
                         setTimeout(() => {
                             if (state === 'FINALE' && !isRecording) {
                                 setStatus('抽選完了（保存済み）', 'bg-emerald-400', false);
@@ -953,11 +915,11 @@
                     };
                     mediaRecorder.start(100);
                     isRecording = true;
-                    showToast('フルHD録画（音声付き）を開始しました。前後に3秒の余裕を含めて自動保存されます。', 'info');
+                    showToast('フルHD録画（音声付き）を開始したよ。前後に3秒の余裕を含めて自動保存するね👍️', 'info');
                 } catch (err) {
                     console.error('MediaRecorder error:', err);
                     isRecording = false;
-                    showToast('録画の開始に失敗しました。画面録画をご利用ください。', 'error');
+                    showToast('No！録画の開始に失敗しちゃった。画面録画を利用してね🥺', 'error');
                 }
             }
 
@@ -1144,8 +1106,8 @@
 
                 if (state === 'SPINNING' || state === 'REVEAL') {
                     const pillText = totalWinnersTarget > 1
-                        ? ` ${currentRound} 回目 / 全 ${totalWinnersTarget} 名`
-                        : `当選者発表`;
+                        ? ` ${currentRound} 回目抽選中 / 全 ${totalWinnersTarget} 名`
+                        : `抽選中`;
                     ctx.font = '700 22px "Noto Sans JP", sans-serif';
                     const tw = ctx.measureText(pillText).width + 44;
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
@@ -1568,7 +1530,7 @@
             exportVideoBtn.addEventListener('click', () => startLottery(true));
             resetBtn.addEventListener('click', () => {
                 if (isRecording) {
-                    showToast('録画中はリセットできません。完了までお待ちください。', 'info');
+                    showToast('録画中はリセットできん。完了まで待たれよ。', 'info');
                     return;
                 }
                 resetLottery();
@@ -1585,9 +1547,9 @@
                 ta.select();
                 try {
                     document.execCommand('copy');
-                    showToast('当選者リストをクリップボードにコピーしました！', 'success');
+                    showToast('当選者リストをクリップボードにコピーしたよ📋️', 'success');
                 } catch (err) {
-                    showToast('コピーに失敗しました。', 'error');
+                    showToast('コピーに失敗しちゃった😱', 'error');
                 }
                 document.body.removeChild(ta);
             });
