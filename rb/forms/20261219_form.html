@@ -345,6 +345,14 @@
             color: #727272;
         }
 
+        .info-msg {
+            margin-top: 15px;
+            font-weight: 400 !important;
+            font-size: 0.9rem !important;
+            color: #727272;
+            text-align: center;
+        }
+
         .copyright {
             margin-top: 30px;
             text-align: center;
@@ -366,12 +374,13 @@
             <div class="error-msg" id="errorMsg"></div>
 
             <button type="submit" class="submit-btn" id="submitBtn">送信</button>
+            <div class="info-msg">応募は1人1回。答えとIDをよく確認してね</div>
         </form>
 
         <div class="thanks-box" id="thanksBox">
             <h2 id="thanksHeading">送信完了🎉</h2>
             <p id="thanksBody">当選結果はチャンネルの投稿でお知らせ&ぼっちんからフレンドリクエストが来るよ🎁</p>
-            <p class="chuui" id="chuuiText">※回答は一人一回までだよ。</p>
+            <p class="chuui" id="chuuiText">※応募は１人１回までだよ</p>
         </div>
     </main>
 
@@ -423,7 +432,7 @@
                 // },
                 // {
                 //     id: "q4",
-                //     labelHtml: 'スキンのテーマを<span class="hl-first">20文字以内</span>で教えて。',
+                //     labelHtml: 'スキンのテーマを<span class="hl-first">20文字以内</span>で教えて！',
                 //     type: "text",
                 //     required: true,
                 //     maxLength: 20,
