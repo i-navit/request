@@ -279,7 +279,6 @@
             let globalTime = 0;
 
             let allParticipants = [];
-            let idleDisplayParticipants = [];
             let remainingParticipants = [];
             let totalWinnersTarget = 3;
             let winners = [];
@@ -322,13 +321,6 @@
                     [arr[i], arr[j]] = [arr[j], arr[i]];
                 }
                 return arr;
-            }
-
-            function refreshIdleDisplayParticipants() {
-                const source = allParticipants.length > 0
-                    ? allParticipants
-                    : ['参加者A', '参加者B', '参加者C', '参加者D', '参加者E'];
-                idleDisplayParticipants = shuffleArray(source);
             }
 
             // --- Initialize Background Stars ---
@@ -706,7 +698,6 @@
                 if (state === 'IDLE') {
                     allParticipants = list;
                     remainingParticipants = [...list];
-                    refreshIdleDisplayParticipants();
                 }
             }
 
@@ -820,7 +811,6 @@
                 flashAlpha = 0;
                 allParticipants = parseParticipants();
                 remainingParticipants = [...allParticipants];
-                refreshIdleDisplayParticipants();
                 renderEmptyWinnersPlaceholder();
                 toggleInputsDisabled(false);
                 setStatus('待機中', 'bg-emerald-400', false);
@@ -1123,21 +1113,6 @@
             }
 
             function drawIdleScreen() {
-                ctx.save();
-                ctx.globalAlpha = 0.14;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.font = '700 54px "Noto Sans JP", sans-serif';
-                ctx.fillStyle = '#e2e8f0';
-                const sample = idleDisplayParticipants.length > 0
-                    ? idleDisplayParticipants
-                    : ['参加者A', '参加者B', '参加者C', '参加者D', '参加者E'];
-                for (let i = -2; i <= 2; i++) {
-                    const name = sample[(i + sample.length * 5) % sample.length];
-                    ctx.fillText(name, W / 2, CENTER_Y + i * ITEM_HEIGHT);
-                }
-                ctx.restore();
-
                 const scale = hoverStartBtn ? 1.05 : 1 + Math.sin(globalTime * 3.5) * 0.025;
                 ctx.save();
                 ctx.translate(W / 2, H / 2);
@@ -1170,6 +1145,18 @@
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('抽選スタート', 0, 2);
+                ctx.restore();
+
+                // ボタン下の指に被らない位置に「参加者：〇名」を白文字・抽選スタートと同じ大きさ・発光風で表示
+                const countText = `🌟参加者：${allParticipants.length}名`;
+                ctx.save();
+                ctx.font = '900 48px "Noto Sans JP", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+                ctx.shadowBlur = 22;
+                ctx.fillText(countText, W / 2, H / 2 + 215);
                 ctx.restore();
 
                 const bob = Math.sin(globalTime * 6) * 14;
