@@ -5,7 +5,7 @@
     <!-- Created by Chiru, Assistant of Bottin Guide. -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ぼっちんガイド｜ルーレット抽選ツール</title>
+    <title>ぼっちんガイド｜ルーレット抽選ツール v2</title>
     <meta name="robots" content="noindex,nofollow">
     <link rel="icon" href="https://i-navit.github.io/request/favicon.ico" type="image/x-icon">
     <!-- Tailwind CSS -->
@@ -267,6 +267,16 @@
             // --- Recording Margin Constants ---
             const PRE_RECORD_DELAY = 3.0;      // 録画開始から抽選スタートまでの余裕（秒）
             const FINALE_RECORD_DURATION = 8.2; // フィナーレ表示時間（元の5.2秒 + 余裕3秒）
+
+            // --- Roulette Speed Settings（ルーレットのスピード・演出・表現の設定） ---
+            // 回り始めてから止まるまでの基本時間[秒]（長く回したい時→増、短くしたい場合→減）
+            const SPIN_DURATION_BASE = 11.0;
+            // 上の秒数にランダムに足される時間[秒]
+            const SPIN_DURATION_RANDOM = 0.8;
+            // 回る距離（スタートから当選者で止まるまでに◯枠分スクロールするか）
+            const SPIN_STOP_INDEX = 90;
+            // 減速の緩急（数字を大きくする最初が一気に速くて後半のじらしが長くなる。小さくする最後まで比較的スムーズに減速）
+            const SPIN_EASE_POWER = 3.3
 
             // --- Start Button Hitbox (in Logical Canvas Coordinates) ---
             const START_BTN = { x: W / 2 - 210, y: H / 2 - 62, w: 420, h: 124, r: 62 };
@@ -772,7 +782,8 @@
                     : [currentWinner];
                 const n = pool.length;
 
-                const stopIndex = 52;
+                // ルーレットの表現 回る距離（何人分スクロールするか）
+                const stopIndex = SPIN_STOP_INDEX;
                 const totalNeeded = stopIndex + 10;
 
                 if (n === 1) {
@@ -788,11 +799,12 @@
                     }
                 }
 
+                // ルーレットの表現 回り始めてから止まるまでの時間
                 startScrollOffset = 0;
                 scrollOffset = 0;
                 targetScrollOffset = stopIndex * ITEM_HEIGHT;
                 lastTickIndex = -1;
-                spinDuration = 7.2 + Math.random() * 0.6;
+                spinDuration = SPIN_DURATION_BASE + Math.random() * SPIN_DURATION_RANDOM;
 
                 state = 'SPINNING';
                 stateTime = 0;
@@ -929,9 +941,9 @@
                 isRecording = false;
             }
 
-            // --- Easing Functions ---
+            // ルーレットの表現 減速の緩急（イージング）
             function easeOutSuspense(t) {
-                return 1 - Math.pow(1 - t, 5);
+                return 1 - Math.pow(1 - t, SPIN_EASE_POWER);
             }
 
             function easeOutBack(t) {
