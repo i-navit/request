@@ -423,7 +423,7 @@
                     isRobloxId: true,
                     placeholder: "例：@bottingaido",
                     errorEmpty: "キミのロブロックスIDを書いてね",
-                    errorInvalid: "IDの欄に書けるのは、@・半角英字・数字・_ だよ"
+                    errorInvalid: "IDの欄に書けるのは、A〜Z（大文字・小文字）0〜9 @ _ だよ"
                 }
                 // 【今後の追加例】
                 // {
@@ -607,7 +607,7 @@
                         const robloxIdPattern = /^@?[A-Za-z0-9_]+$/;
                         if (!robloxIdPattern.test(val)) {
                             if (el) el.value = val;
-                            showError(q.errorInvalid || "IDの欄に書けるのは、@・半角英字・数字・_ だよ");
+                            showError(q.errorInvalid || "IDの欄に書けるのは、A〜Z（大文字・小文字）0〜9 @ _ だよ");
                             if (el) el.focus();
                             return;
                         }
