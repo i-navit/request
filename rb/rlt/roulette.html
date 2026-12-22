@@ -43,7 +43,16 @@
 
         .stage-container {
             aspect-ratio: 16 / 9;
+            width: 100%;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            transition: aspect-ratio 0.25s ease, max-width 0.25s ease;
+        }
+
+        .stage-container.is-portrait {
+            aspect-ratio: 9 / 16;
+            max-width: 420px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         canvas {
@@ -225,6 +234,21 @@
                 </div>
             </div>
 
+            <!-- Orientation Toggle (Landscape 16:9 / Portrait 9:16) -->
+            <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/80 space-y-2">
+                <span class="block text-xs font-bold text-indigo-300">📐 動画の向き</span>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="orientLandscapeBtn"
+                        class="py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95 bg-indigo-600 border-indigo-400 text-white shadow-md shadow-indigo-500/20">
+                        🖥️ 横型（16:9）
+                    </button>
+                    <button type="button" id="orientPortraitBtn"
+                        class="py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95 bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700">
+                        📱 縦型（9:16）
+                    </button>
+                </div>
+            </div>
+
             <!-- Action Buttons -->
             <div class="pt-2 space-y-2.5">
                 <button type="button" id="resetBtn"
@@ -244,10 +268,10 @@
             </div>
         </section>
 
-        <!-- Right Stage: 16:9 Canvas (8 cols on lg) -->
+        <!-- Right Stage: 16:9 / 9:16 Canvas (8 cols on lg) -->
         <section class="lg:col-span-8 flex flex-col gap-3">
-            <div class="stage-container w-full bg-slate-950 rounded-xl relative overflow-hidden">
-                <!-- Internal resolution is 1920x1080 (Full HD 16:9) for crisp video export -->
+            <div id="stageContainer" class="stage-container bg-slate-950 rounded-xl relative overflow-hidden">
+                <!-- Internal resolution is 1920x1080 (Landscape) or 1080x1920 (Portrait) -->
                 <canvas id="lotteryCanvas" width="1920" height="1080" class="cursor-pointer"></canvas>
             </div>
 
@@ -272,13 +296,15 @@
 
     <script>
         /**
-         * 動画書き出し対応ルーレット抽選ツール (Full HD 1920x1080・前後3秒余裕・音声録画対応)
-         * - 録画中は画面タップおよびリセット・動画書き出しボタンを無効化し、抽選完了（保存済み）まで有効化しない
+         * 動画書き出し対応ルーレット抽選ツール (Full HD 横型1920x1080 / 縦型1080x1920 対応)
+         * - 録画中は画面タップおよび各種設定ボタンを無効化し、抽選完了（保存済み）まで有効化しない
          * - ダウンロード開始時・完了後のステータス表示を分かりやすく更新
          * - UI上のスライダーから基本時間・回転距離を調整可能（基準値リセット付き）
+         * - 「横型（16:9）」「縦型（9:16）」ボタンで通常動画・ショート動画を簡単切り替え
          */
         (() => {
             // --- DOM Elements ---
+            const stageContainer = document.getElementById('stageContainer');
             const canvas = document.getElementById('lotteryCanvas');
             const ctx = canvas.getContext('2d');
             const titleInput = document.getElementById('lotteryTitle');
@@ -293,6 +319,8 @@
             const spinStopIndexSlider = document.getElementById('spinStopIndexSlider');
             const spinStopIndexValue = document.getElementById('spinStopIndexValue');
             const resetSpeedBtn = document.getElementById('resetSpeedBtn');
+            const orientLandscapeBtn = document.getElementById('orientLandscapeBtn');
+            const orientPortraitBtn = document.getElementById('orientPortraitBtn');
             const exportVideoBtn = document.getElementById('exportVideoBtn');
             const resetBtn = document.getElementById('resetBtn');
             const statusText = document.getElementById('statusText');
@@ -304,15 +332,17 @@
             const copyWinnersBtn = document.getElementById('copyWinnersBtn');
             const formatSupportNote = document.getElementById('formatSupportNote');
 
-            // --- Logical Canvas Constants (1280x720) & Full HD Scale (1.5x -> 1920x1080) ---
-            const W = 1280;
-            const H = 720;
-            const RENDER_SCALE = 1.5; // 1280*1.5 = 1920, 720*1.5 = 1080
+            // --- Orientation & Logical Canvas Dimensions ---
+            const RENDER_SCALE = 1.5; // Landscape: 1280x720 -> 1920x1080 / Portrait: 720x1280 -> 1080x1920
             const ITEM_HEIGHT = 110;
-            const CENTER_Y = H / 2 + 25;
+            let orientation = 'landscape'; // 'landscape' | 'portrait'
+            let W = 1280;
+            let H = 720;
+            let CENTER_Y = H / 2 + 25;
+            let START_BTN = { x: W / 2 - 210, y: H / 2 - 62, w: 420, h: 124, r: 62 };
 
             // --- Recording Margin Constants ---
-            const PRE_RECORD_DELAY = 3.0;      // 録画開始から抽選スタートまでの余裕（秒）
+            const PRE_RECORD_DELAY = 3.0;       // 録画開始から抽選スタートまでの余裕（秒）
             const FINALE_RECORD_DURATION = 8.2; // フィナーレ表示時間（元の5.2秒 + 余裕3秒）
 
             // --- Roulette Speed Settings（ルーレットのスピード・演出・表現の設定） ---
@@ -327,9 +357,6 @@
             let spinStopIndex = DEFAULT_SPIN_STOP_INDEX;
             // 減速の緩急（数字を大きくする最初が一気に速くて後半のじらしが長くなる。小さくする最後まで比較的スムーズに減速）
             const SPIN_EASE_POWER = 3.3;
-
-            // --- Start Button Hitbox (in Logical Canvas Coordinates) ---
-            const START_BTN = { x: W / 2 - 210, y: H / 2 - 62, w: 420, h: 124, r: 62 };
 
             // --- Game State ---
             // States: 'IDLE' | 'PRE_RECORD' | 'CLICKING' | 'SPINNING' | 'REVEAL' | 'FINALE'
@@ -383,23 +410,58 @@
                 return arr;
             }
 
+            // --- Initialize Background Stars ---
+            function initBackgroundStars() {
+                backgroundStars = [];
+                for (let i = 0; i < 65; i++) {
+                    backgroundStars.push({
+                        x: Math.random() * W,
+                        y: Math.random() * H,
+                        size: Math.random() * 2.5 + 0.8,
+                        speed: Math.random() * 18 + 6,
+                        alpha: Math.random() * 0.5 + 0.2
+                    });
+                }
+            }
+
+            // --- Switch Orientation (Landscape 16:9 / Portrait 9:16) ---
+            function setOrientation(nextOrientation) {
+                if (state !== 'IDLE' && state !== 'FINALE') return;
+                if (isRecording) return;
+
+                orientation = nextOrientation === 'portrait' ? 'portrait' : 'landscape';
+                const isPortrait = orientation === 'portrait';
+
+                W = isPortrait ? 720 : 1280;
+                H = isPortrait ? 1280 : 720;
+                CENTER_Y = isPortrait ? H / 2 + 75 : H / 2 + 25;
+                START_BTN = { x: W / 2 - 210, y: H / 2 - 62, w: 420, h: 124, r: 62 };
+
+                canvas.width = Math.round(W * RENDER_SCALE);
+                canvas.height = Math.round(H * RENDER_SCALE);
+
+                if (isPortrait) {
+                    stageContainer.classList.add('is-portrait');
+                    orientPortraitBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95 bg-indigo-600 border-indigo-400 text-white shadow-md shadow-indigo-500/20';
+                    orientLandscapeBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95 bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700';
+                } else {
+                    stageContainer.classList.remove('is-portrait');
+                    orientLandscapeBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95 bg-indigo-600 border-indigo-400 text-white shadow-md shadow-indigo-500/20';
+                    orientPortraitBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition active:scale-95 bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700';
+                }
+
+                initBackgroundStars();
+                if (state === 'FINALE') {
+                    particles = [];
+                }
+            }
+
             // --- Speed Slider UI Helpers ---
             function syncSpeedSettingsUI() {
                 spinDurationSlider.value = spinDurationBase.toFixed(1);
                 spinDurationValue.textContent = `${spinDurationBase.toFixed(1)}秒`;
                 spinStopIndexSlider.value = String(spinStopIndex);
                 spinStopIndexValue.textContent = `${spinStopIndex}枠`;
-            }
-
-            // --- Initialize Background Stars ---
-            for (let i = 0; i < 65; i++) {
-                backgroundStars.push({
-                    x: Math.random() * W,
-                    y: Math.random() * H,
-                    size: Math.random() * 2.5 + 0.8,
-                    speed: Math.random() * 18 + 6,
-                    alpha: Math.random() * 0.5 + 0.2
-                });
             }
 
             // --- Detect Supported Video Format ---
@@ -429,9 +491,9 @@
                     }
                 }
                 if (detectedExtension === 'mp4') {
-                    formatSupportNote.textContent = 'キミのブラウザはフルHD (1920×1080) MP4 形式での書き出しに対応してるよ！【フルHD動画で書き出し】ボタンを押すと、効果音付きで自動で録画・保存されるよ☆';
+                    formatSupportNote.textContent = 'キミのブラウザはフルHD (横型1920×1080 / 縦型1080×1920) MP4 形式での書き出しに対応してるよ！【フルHD動画で書き出し】ボタンを押すと、効果音付きで自動で録画・保存されるよ☆';
                 } else {
-                    formatSupportNote.textContent = 'キミのブラウザはフルHD (1920×1080) WebM 形式での書き出しに対応してるよ（効果音付き）。MP4が必要な場合は変換ツール等を利用してね☆';
+                    formatSupportNote.textContent = 'キミのブラウザはフルHD (横型1920×1080 / 縦型1080×1920) WebM 形式での書き出しに対応してるよ（効果音付き）。MP4が必要な場合は変換ツール等を利用してね☆';
                 }
             }
 
@@ -893,21 +955,26 @@
                 spinDurationSlider.disabled = disabled;
                 spinStopIndexSlider.disabled = disabled;
                 resetSpeedBtn.disabled = disabled;
+                orientLandscapeBtn.disabled = disabled;
+                orientPortraitBtn.disabled = disabled;
                 exportVideoBtn.disabled = disabled;
                 resetBtn.disabled = disabled;
-                if (disabled) {
-                    exportVideoBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                    resetBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                    resetSpeedBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                    spinDurationSlider.classList.add('opacity-50', 'cursor-not-allowed');
-                    spinStopIndexSlider.classList.add('opacity-50', 'cursor-not-allowed');
-                } else {
-                    exportVideoBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                    resetBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                    resetSpeedBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                    spinDurationSlider.classList.remove('opacity-50', 'cursor-not-allowed');
-                    spinStopIndexSlider.classList.remove('opacity-50', 'cursor-not-allowed');
-                }
+                const targets = [
+                    exportVideoBtn,
+                    resetBtn,
+                    resetSpeedBtn,
+                    spinDurationSlider,
+                    spinStopIndexSlider,
+                    orientLandscapeBtn,
+                    orientPortraitBtn
+                ];
+                targets.forEach((el) => {
+                    if (disabled) {
+                        el.classList.add('opacity-50', 'cursor-not-allowed');
+                    } else {
+                        el.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }
+                });
             }
 
             function updateWinnerSummaryUI() {
@@ -963,10 +1030,11 @@
                         const url = URL.createObjectURL(blob);
                         const a = document.createElement('a');
                         const safeTitle = (titleInput.value.trim() || 'roulette').replace(/[\\/:*?"<>|]/g, '_');
+                        const orientLabel = orientation === 'portrait' ? '縦' : '横';
                         const now = new Date();
                         const ts = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
                         a.href = url;
-                        a.download = `${safeTitle}_FHD_${ts}.${detectedExtension}`;
+                        a.download = `${safeTitle}_${orientLabel}_FHD_${ts}.${detectedExtension}`;
                         document.body.appendChild(a);
                         a.click();
                         setTimeout(() => {
@@ -1140,7 +1208,7 @@
                 ctx.fillStyle = bgGrad;
                 ctx.fillRect(0, 0, W, H);
 
-                const spot = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 640);
+                const spot = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, Math.max(W, H) * 0.55);
                 spot.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
                 spot.addColorStop(0.6, 'rgba(236, 72, 153, 0.10)');
                 spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -1162,15 +1230,16 @@
 
             function drawHeader() {
                 const title = titleInput.value.trim() || '抽選会ルーレット';
+                const isPortrait = orientation === 'portrait';
                 ctx.save();
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
 
-                ctx.font = '900 42px "Noto Sans JP", sans-serif';
+                ctx.font = `900 ${isPortrait ? 38 : 42}px "Noto Sans JP", sans-serif`;
                 ctx.fillStyle = '#fef3c7';
                 ctx.shadowColor = 'rgba(245, 158, 11, 0.45)';
                 ctx.shadowBlur = 18;
-                ctx.fillText(title, W / 2, 74);
+                ctx.fillText(title, W / 2, isPortrait ? 110 : 74, W - 64);
                 ctx.shadowBlur = 0;
 
                 if (state === 'SPINNING' || state === 'REVEAL') {
@@ -1179,19 +1248,21 @@
                         : `抽選中`;
                     ctx.font = '700 22px "Noto Sans JP", sans-serif';
                     const tw = ctx.measureText(pillText).width + 44;
+                    const pillY = isPortrait ? 156 : 108;
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
                     ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
                     ctx.lineWidth = 2;
-                    drawRoundedRect(W / 2 - tw / 2, 108, tw, 40, 20);
+                    drawRoundedRect(W / 2 - tw / 2, pillY, tw, 40, 20);
                     ctx.fill();
                     ctx.stroke();
                     ctx.fillStyle = '#fde68a';
-                    ctx.fillText(pillText, W / 2, 129);
+                    ctx.fillText(pillText, W / 2, pillY + 21);
                 }
                 ctx.restore();
             }
 
             function drawIdleScreen() {
+                const isPortrait = orientation === 'portrait';
                 const scale = hoverStartBtn ? 1.05 : 1 + Math.sin(globalTime * 3.5) * 0.025;
                 ctx.save();
                 ctx.translate(W / 2, H / 2);
@@ -1229,18 +1300,18 @@
                 // ボタン下の指に被らない位置に「参加者：〇名」を白文字・抽選スタートと同じ大きさ・発光風で表示
                 const countText = `🌟参加者：${allParticipants.length}名`;
                 ctx.save();
-                ctx.font = '900 48px "Noto Sans JP", sans-serif';
+                ctx.font = `900 ${isPortrait ? 44 : 48}px "Noto Sans JP", sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillStyle = '#ffffff';
                 ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
                 ctx.shadowBlur = 22;
-                ctx.fillText(countText, W / 2, H / 2 + 215);
+                ctx.fillText(countText, W / 2, H / 2 + (isPortrait ? 240 : 215));
                 ctx.restore();
 
                 const bob = Math.sin(globalTime * 6) * 14;
                 ctx.save();
-                ctx.translate(W / 2 + 125, H / 2 + 78 + bob);
+                ctx.translate(W / 2 + (isPortrait ? 110 : 125), H / 2 + 78 + bob);
                 ctx.rotate(-0.18);
                 ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
                 ctx.shadowBlur = 18;
@@ -1273,8 +1344,9 @@
             }
 
             function drawRouletteDrum() {
-                const drumW = 920;
-                const drumH = 440;
+                const isPortrait = orientation === 'portrait';
+                const drumW = isPortrait ? 600 : 920;
+                const drumH = isPortrait ? 980 : 440;
                 const drumX = (W - drumW) / 2;
                 const drumY = CENTER_Y - drumH / 2;
 
@@ -1291,8 +1363,9 @@
 
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                const startIdx = Math.max(0, Math.floor(scrollOffset / ITEM_HEIGHT) - 3);
-                const endIdx = Math.min(displayList.length - 1, Math.floor(scrollOffset / ITEM_HEIGHT) + 3);
+                const visibleHalfCount = isPortrait ? 6 : 3;
+                const startIdx = Math.max(0, Math.floor(scrollOffset / ITEM_HEIGHT) - visibleHalfCount);
+                const endIdx = Math.min(displayList.length - 1, Math.floor(scrollOffset / ITEM_HEIGHT) + visibleHalfCount);
 
                 for (let i = startIdx; i <= endIdx; i++) {
                     const y = CENTER_Y + (scrollOffset - i * ITEM_HEIGHT);
@@ -1304,24 +1377,26 @@
 
                     ctx.save();
                     ctx.globalAlpha = 0.2 + norm * 0.8;
-                    const fontSize = isCenter ? 68 : 42 + norm * 16;
+                    const baseCenterFont = isPortrait ? 56 : 68;
+                    const fontSize = isCenter ? baseCenterFont : (isPortrait ? 34 : 42) + norm * 16;
                     ctx.font = `${isCenter ? '900' : '700'} ${Math.round(fontSize)}px "Noto Sans JP", sans-serif`;
                     ctx.fillStyle = isCenter ? '#fde68a' : '#e2e8f0';
-                    ctx.fillText(displayList[i], W / 2, y);
+                    ctx.fillText(displayList[i], W / 2, y, drumW - 48);
                     ctx.restore();
                 }
 
-                const topFade = ctx.createLinearGradient(0, drumY, 0, drumY + 120);
+                const fadeH = isPortrait ? 220 : 120;
+                const topFade = ctx.createLinearGradient(0, drumY, 0, drumY + fadeH);
                 topFade.addColorStop(0, 'rgba(15, 23, 42, 0.96)');
                 topFade.addColorStop(1, 'rgba(15, 23, 42, 0)');
                 ctx.fillStyle = topFade;
-                ctx.fillRect(drumX, drumY, drumW, 120);
+                ctx.fillRect(drumX, drumY, drumW, fadeH);
 
-                const botFade = ctx.createLinearGradient(0, drumY + drumH - 120, 0, drumY + drumH);
+                const botFade = ctx.createLinearGradient(0, drumY + drumH - fadeH, 0, drumY + drumH);
                 botFade.addColorStop(0, 'rgba(15, 23, 42, 0)');
                 botFade.addColorStop(1, 'rgba(15, 23, 42, 0.96)');
                 ctx.fillStyle = botFade;
-                ctx.fillRect(drumX, drumY + drumH - 120, drumW, 120);
+                ctx.fillRect(drumX, drumY + drumH - fadeH, drumW, fadeH);
                 ctx.restore();
 
                 const frameW = drumW + 30;
@@ -1359,6 +1434,7 @@
             }
 
             function drawWinnerReveal() {
+                const isPortrait = orientation === 'portrait';
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
                 ctx.fillRect(0, 0, W, H);
 
@@ -1376,15 +1452,15 @@
                     ctx.fillStyle = i % 2 === 0 ? 'rgba(251, 191, 36, 0.12)' : 'rgba(244, 63, 94, 0.08)';
                     ctx.beginPath();
                     ctx.moveTo(0, 0);
-                    ctx.lineTo(-55, -480);
-                    ctx.lineTo(55, -480);
+                    ctx.lineTo(-55, -520);
+                    ctx.lineTo(55, -520);
                     ctx.closePath();
                     ctx.fill();
                 }
                 ctx.restore();
 
-                const cardW = 920;
-                const cardH = 260;
+                const cardW = isPortrait ? 620 : 920;
+                const cardH = isPortrait ? 280 : 260;
                 ctx.shadowColor = 'rgba(251, 191, 36, 0.75)';
                 ctx.shadowBlur = 45;
                 const cardGrad = ctx.createLinearGradient(-cardW / 2, -cardH / 2, cardW / 2, cardH / 2);
@@ -1401,54 +1477,69 @@
                 ctx.stroke();
                 ctx.shadowBlur = 0;
 
-                ctx.font = '900 32px "Noto Sans JP", sans-serif';
+                ctx.font = `900 ${isPortrait ? 30 : 32}px "Noto Sans JP", sans-serif`;
                 ctx.fillStyle = '#fde68a';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('🎉 当選決定！ 🎉', 0, -68);
 
                 const nameText = currentWinner || '';
-                const maxFont = nameText.length > 10 ? 74 : (nameText.length > 6 ? 94 : 112);
+                const maxFont = isPortrait
+                    ? (nameText.length > 10 ? 54 : (nameText.length > 6 ? 68 : 82))
+                    : (nameText.length > 10 ? 74 : (nameText.length > 6 ? 94 : 112));
                 ctx.font = `900 ${maxFont}px "Noto Sans JP", sans-serif`;
                 ctx.fillStyle = '#ffffff';
                 ctx.shadowColor = 'rgba(244, 63, 94, 0.8)';
                 ctx.shadowBlur = 24;
-                ctx.fillText(nameText, 0, 28, cardW - 80);
+                ctx.fillText(nameText, 0, 28, cardW - 64);
 
                 ctx.restore();
             }
 
             function drawGrandFinale() {
+                const isPortrait = orientation === 'portrait';
                 const enterT = Math.min(1, stateTime / 0.65);
                 const popScale = easeOutBack(enterT);
 
                 ctx.save();
-                ctx.translate(W / 2, 165);
+                ctx.translate(W / 2, isPortrait ? 215 : 165);
                 ctx.scale(popScale, popScale);
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.font = '900 84px "Noto Sans JP", sans-serif';
+                ctx.font = `900 ${isPortrait ? 64 : 84}px "Noto Sans JP", sans-serif`;
 
-                const textGrad = ctx.createLinearGradient(-350, 0, 350, 0);
+                const textGrad = ctx.createLinearGradient(-320, 0, 320, 0);
                 textGrad.addColorStop(0, '#fde047');
                 textGrad.addColorStop(0.5, '#f472b6');
                 textGrad.addColorStop(1, '#38bdf8');
                 ctx.fillStyle = textGrad;
                 ctx.shadowColor = 'rgba(251, 191, 36, 0.7)';
                 ctx.shadowBlur = 32;
-                ctx.fillText('当選おめでとう！', 0, 0);
+                ctx.fillText('当選おめでとう！', 0, 0, W - 64);
                 ctx.restore();
 
                 const count = winners.length;
-                const cols = count === 1 ? 1 : (count <= 4 ? 2 : 3);
-                const rows = Math.ceil(count / cols);
+                let cols, rows, areaTop, areaH, gapX, gapY, cardW, cardH;
 
-                const areaTop = 260;
-                const areaH = 380;
-                const gapX = 32;
-                const gapY = 24;
-                const cardW = cols === 1 ? 760 : (cols === 2 ? 460 : 340);
-                const cardH = rows === 1 ? 180 : (rows === 2 ? 120 : 88);
+                if (isPortrait) {
+                    cols = count <= 4 ? 1 : 2;
+                    rows = Math.ceil(count / cols);
+                    areaTop = 310;
+                    areaH = 830;
+                    gapX = 24;
+                    gapY = rows > 4 ? 20 : 28;
+                    cardW = cols === 1 ? 580 : 300;
+                    cardH = Math.min(180, Math.floor((areaH - (rows - 1) * gapY) / rows));
+                } else {
+                    cols = count === 1 ? 1 : (count <= 4 ? 2 : 3);
+                    rows = Math.ceil(count / cols);
+                    areaTop = 260;
+                    areaH = 380;
+                    gapX = 32;
+                    gapY = 24;
+                    cardW = cols === 1 ? 760 : (cols === 2 ? 460 : 340);
+                    cardH = rows === 1 ? 180 : (rows === 2 ? 120 : 88);
+                }
 
                 const totalGridH = rows * cardH + (rows - 1) * gapY;
                 const startY = areaTop + (areaH - totalGridH) / 2;
@@ -1483,11 +1574,13 @@
                     ctx.fillStyle = '#ffffff';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    const fSize = cols === 1 ? 76 : (cols === 2 ? 48 : 34);
+                    const fSize = isPortrait
+                        ? (cols === 1 ? (cardH > 130 ? 54 : 44) : 30)
+                        : (cols === 1 ? 76 : (cols === 2 ? 48 : 34));
                     ctx.font = `900 ${fSize}px "Noto Sans JP", sans-serif`;
                     ctx.fillText(name, 0, 2, cardW - 44);
 
-                    ctx.font = `${cols === 1 ? 36 : 24}px sans-serif`;
+                    ctx.font = `${cols === 1 ? 32 : 22}px sans-serif`;
                     ctx.fillText('👑', -cardW / 2 + 28, -cardH / 2 + 24);
                     ctx.restore();
                 });
@@ -1603,6 +1696,16 @@
                 showToast(`ルーレット回転設定を基準値（${DEFAULT_SPIN_DURATION_BASE.toFixed(1)}秒 / ${DEFAULT_SPIN_STOP_INDEX}枠）に戻したよ👍️`, 'info');
             });
 
+            orientLandscapeBtn.addEventListener('click', () => {
+                setOrientation('landscape');
+                showToast('横型（16:9 / 1920×1080）に切り替えたよ🖥️', 'info');
+            });
+
+            orientPortraitBtn.addEventListener('click', () => {
+                setOrientation('portrait');
+                showToast('縦型（9:16 / 1080×1920）に切り替えたよ📱', 'info');
+            });
+
             soundToggleBtn.addEventListener('click', () => {
                 soundEnabled = !soundEnabled;
                 soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
@@ -1639,6 +1742,7 @@
 
             // --- Boot ---
             window.addEventListener('load', () => {
+                initBackgroundStars();
                 detectVideoFormat();
                 syncSpeedSettingsUI();
                 updateParticipantCount();
