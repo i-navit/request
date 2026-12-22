@@ -5,7 +5,7 @@
     <!-- Created by Chiru, Assistant of Bottin Guide. -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ぼっちんガイド｜ルーレット抽選ツール v1</title>
+    <title>ぼっちんガイド｜ルーレット抽選ツール v2</title>
     <meta name="robots" content="noindex,nofollow">
     <link rel="icon" href="https://i-navit.github.io/request/favicon.ico" type="image/x-icon">
     <!-- Tailwind CSS -->
@@ -184,11 +184,52 @@
                 </div>
             </div>
 
+            <!-- Roulette Speed Settings Sliders -->
+            <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/80 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-indigo-300">⚙️ ルーレット回転設定</span>
+                    <button type="button" id="resetSpeedBtn"
+                        class="text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold transition active:scale-95">
+                        ↺ 基準値に戻す
+                    </button>
+                </div>
+
+                <!-- Spin Duration Slider -->
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between text-xs">
+                        <label for="spinDurationSlider" class="font-bold text-slate-200">基本時間</label>
+                        <span id="spinDurationValue" class="font-black text-amber-300 tabular-nums">11.0秒</span>
+                    </div>
+                    <input type="range" id="spinDurationSlider" min="3.0" max="30.0" step="0.5" value="11.0"
+                        class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-400">
+                    <div class="flex justify-between text-[10px] text-slate-400">
+                        <span>3.0秒</span>
+                        <span>基準: 11.0秒</span>
+                        <span>30.0秒</span>
+                    </div>
+                </div>
+
+                <!-- Spin Stop Index (Distance) Slider -->
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between text-xs">
+                        <label for="spinStopIndexSlider" class="font-bold text-slate-200">回る距離</label>
+                        <span id="spinStopIndexValue" class="font-black text-amber-300 tabular-nums">90枠</span>
+                    </div>
+                    <input type="range" id="spinStopIndexSlider" min="30" max="200" step="5" value="90"
+                        class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-pink-400">
+                    <div class="flex justify-between text-[10px] text-slate-400">
+                        <span>30枠</span>
+                        <span>基準: 90枠</span>
+                        <span>200枠</span>
+                    </div>
+                </div>
+            </div>
+
             <!-- Action Buttons -->
             <div class="pt-2 space-y-2.5">
                 <button type="button" id="resetBtn"
-                    class="w-full py-2.5 px-3 rounded-xl font-bold text-slate-200 bg-slate-700 hover:bg-slate-600 active:scale-[0.98] transition text-sm">
-                    ↺ リセット
+                    class="w-full py-2.5 px-3 rounded-xl font-bold text-slate-200 bg-slate-700 hover:bg-slate-600 active:scale-[0.98] transition text-base">
+                    ↺ スタートにもどす
                 </button>
                 <button type="button" id="exportVideoBtn"
                     class="w-full py-3 px-4 rounded-xl font-black text-white bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:from-rose-400 hover:via-pink-400 hover:to-amber-400 shadow-lg shadow-rose-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm sm:text-base">
@@ -234,6 +275,7 @@
          * 動画書き出し対応ルーレット抽選ツール (Full HD 1920x1080・前後3秒余裕・音声録画対応)
          * - 録画中は画面タップおよびリセット・動画書き出しボタンを無効化し、抽選完了（保存済み）まで有効化しない
          * - ダウンロード開始時・完了後のステータス表示を分かりやすく更新
+         * - UI上のスライダーから基本時間・回転距離を調整可能（基準値リセット付き）
          */
         (() => {
             // --- DOM Elements ---
@@ -246,6 +288,11 @@
             const soundToggleBtn = document.getElementById('soundToggleBtn');
             const soundIcon = document.getElementById('soundIcon');
             const soundLabel = document.getElementById('soundLabel');
+            const spinDurationSlider = document.getElementById('spinDurationSlider');
+            const spinDurationValue = document.getElementById('spinDurationValue');
+            const spinStopIndexSlider = document.getElementById('spinStopIndexSlider');
+            const spinStopIndexValue = document.getElementById('spinStopIndexValue');
+            const resetSpeedBtn = document.getElementById('resetSpeedBtn');
             const exportVideoBtn = document.getElementById('exportVideoBtn');
             const resetBtn = document.getElementById('resetBtn');
             const statusText = document.getElementById('statusText');
@@ -269,14 +316,17 @@
             const FINALE_RECORD_DURATION = 8.2; // フィナーレ表示時間（元の5.2秒 + 余裕3秒）
 
             // --- Roulette Speed Settings（ルーレットのスピード・演出・表現の設定） ---
-            // 回り始めてから止まるまでの基本時間[秒]（長く回したい時→増、短くしたい場合→減）
-            const SPIN_DURATION_BASE = 11.0;
+            // 基準値（リセットボタンを押したときに戻る値）
+            const DEFAULT_SPIN_DURATION_BASE = 11.0;
+            const DEFAULT_SPIN_STOP_INDEX = 90;
+            // 回り始めてから止まるまでの基本時間[秒]（スライダーで変更可能）
+            let spinDurationBase = DEFAULT_SPIN_DURATION_BASE;
             // 上の秒数にランダムに足される時間[秒]
             const SPIN_DURATION_RANDOM = 0.8;
-            // 回る距離（スタートから当選者で止まるまでに◯枠分スクロールするか）
-            const SPIN_STOP_INDEX = 90;
+            // 回る距離（スタートから当選者で止まるまでに◯枠分スクロールするか／スライダーで変更可能）
+            let spinStopIndex = DEFAULT_SPIN_STOP_INDEX;
             // 減速の緩急（数字を大きくする最初が一気に速くて後半のじらしが長くなる。小さくする最後まで比較的スムーズに減速）
-            const SPIN_EASE_POWER = 3.3
+            const SPIN_EASE_POWER = 3.3;
 
             // --- Start Button Hitbox (in Logical Canvas Coordinates) ---
             const START_BTN = { x: W / 2 - 210, y: H / 2 - 62, w: 420, h: 124, r: 62 };
@@ -331,6 +381,14 @@
                     [arr[i], arr[j]] = [arr[j], arr[i]];
                 }
                 return arr;
+            }
+
+            // --- Speed Slider UI Helpers ---
+            function syncSpeedSettingsUI() {
+                spinDurationSlider.value = spinDurationBase.toFixed(1);
+                spinDurationValue.textContent = `${spinDurationBase.toFixed(1)}秒`;
+                spinStopIndexSlider.value = String(spinStopIndex);
+                spinStopIndexValue.textContent = `${spinStopIndex}枠`;
             }
 
             // --- Initialize Background Stars ---
@@ -782,8 +840,8 @@
                     : [currentWinner];
                 const n = pool.length;
 
-                // ルーレットの表現 回る距離（何人分スクロールするか）
-                const stopIndex = SPIN_STOP_INDEX;
+                // ルーレットの表現 回る距離（スライダーで設定した値を使用）
+                const stopIndex = spinStopIndex;
                 const totalNeeded = stopIndex + 10;
 
                 if (n === 1) {
@@ -799,12 +857,12 @@
                     }
                 }
 
-                // ルーレットの表現 回り始めてから止まるまでの時間
+                // ルーレットの表現 回り始めてから止まるまでの時間（スライダーで設定した値を使用）
                 startScrollOffset = 0;
                 scrollOffset = 0;
                 targetScrollOffset = stopIndex * ITEM_HEIGHT;
                 lastTickIndex = -1;
-                spinDuration = SPIN_DURATION_BASE + Math.random() * SPIN_DURATION_RANDOM;
+                spinDuration = spinDurationBase + Math.random() * SPIN_DURATION_RANDOM;
 
                 state = 'SPINNING';
                 stateTime = 0;
@@ -832,14 +890,23 @@
                 participantsInput.disabled = disabled;
                 winnerCountInput.disabled = disabled;
                 titleInput.disabled = disabled;
+                spinDurationSlider.disabled = disabled;
+                spinStopIndexSlider.disabled = disabled;
+                resetSpeedBtn.disabled = disabled;
                 exportVideoBtn.disabled = disabled;
                 resetBtn.disabled = disabled;
                 if (disabled) {
                     exportVideoBtn.classList.add('opacity-50', 'cursor-not-allowed');
                     resetBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    resetSpeedBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    spinDurationSlider.classList.add('opacity-50', 'cursor-not-allowed');
+                    spinStopIndexSlider.classList.add('opacity-50', 'cursor-not-allowed');
                 } else {
                     exportVideoBtn.classList.remove('opacity-50', 'cursor-not-allowed');
                     resetBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    resetSpeedBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    spinDurationSlider.classList.remove('opacity-50', 'cursor-not-allowed');
+                    spinStopIndexSlider.classList.remove('opacity-50', 'cursor-not-allowed');
                 }
             }
 
@@ -1519,6 +1586,23 @@
 
             participantsInput.addEventListener('input', updateParticipantCount);
 
+            spinDurationSlider.addEventListener('input', () => {
+                spinDurationBase = parseFloat(spinDurationSlider.value);
+                spinDurationValue.textContent = `${spinDurationBase.toFixed(1)}秒`;
+            });
+
+            spinStopIndexSlider.addEventListener('input', () => {
+                spinStopIndex = parseInt(spinStopIndexSlider.value, 10);
+                spinStopIndexValue.textContent = `${spinStopIndex}枠`;
+            });
+
+            resetSpeedBtn.addEventListener('click', () => {
+                spinDurationBase = DEFAULT_SPIN_DURATION_BASE;
+                spinStopIndex = DEFAULT_SPIN_STOP_INDEX;
+                syncSpeedSettingsUI();
+                showToast(`ルーレット回転設定を基準値（${DEFAULT_SPIN_DURATION_BASE.toFixed(1)}秒 / ${DEFAULT_SPIN_STOP_INDEX}枠）に戻したよ👍️`, 'info');
+            });
+
             soundToggleBtn.addEventListener('click', () => {
                 soundEnabled = !soundEnabled;
                 soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
@@ -1556,6 +1640,7 @@
             // --- Boot ---
             window.addEventListener('load', () => {
                 detectVideoFormat();
+                syncSpeedSettingsUI();
                 updateParticipantCount();
                 requestAnimationFrame(render);
             });
