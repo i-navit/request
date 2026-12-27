@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <!-- Created by Chiru, Assistant of Bottin Guide. -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="https://i-navit.github.io/request/favicon.ico" type="image/x-icon">
+    <title>ぼっちんガイドお問い合わせフォーム</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100dvh;
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+            background: linear-gradient(160deg, #ff6bd6 0%, #7b61ff 48%, #29d3ff 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 18px 14px 28px;
+            color: #333333;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 440px;
+            background: #fffdf9;
+            border-radius: 26px;
+            padding: 16px 18px 24px;
+            box-shadow: 0 12px 0 rgba(45, 25, 95, 0.28), 0 18px 32px rgba(0, 0, 0, 0.2);
+            border: 4px solid #ffffff;
+        }
+
+        .title {
+            text-align: center;
+            font-size: clamp(1.55rem, 6.8vw, 2.0rem);
+            font-weight: 800;
+            line-height: 1.18;
+            margin-bottom: 12px;
+            background: linear-gradient(90deg, #ff2e93, #ff8a00, #00b8ff, #8a2be2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 2px 0 rgba(255, 215, 0, 0.45));
+        }
+
+        .title-sub {
+            display: block;
+            font-size: 0.78em;
+            margin-top: -2px;
+            margin-bottom: 2px;
+            letter-spacing: 0.05em;
+            background: none;
+            -webkit-background-clip: initial;
+            background-clip: initial;
+            color: #ff2e93;
+            filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.9));
+        }
+
+        .block {
+            background: #f4f7ff;
+            border: 2.5px solid #dbe4ff;
+            border-radius: 20px;
+            padding: 16px 14px;
+            margin-bottom: 16px;
+        }
+
+        .section-banner {
+            background: linear-gradient(90deg, #7b61ff 0%, #ff2e93 100%);
+            color: #ffffff;
+            font-size: 1.02rem;
+            font-weight: 800;
+            padding: 10px 14px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .question-label {
+            display: block;
+            font-size: 1.03rem;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-bottom: 8px;
+            line-height: 1.65;
+        }
+
+        .helper-text {
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: #64748b;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .req {
+            display: inline-block;
+            background: #ff3b7f;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .choice-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #ffffff;
+            border: 2.5px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 13px 14px;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .choice-item:active {
+            transform: scale(0.98);
+        }
+
+        .choice-item input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .radio-dot {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 3px solid #94a3b8;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            transition: all 0.15s ease;
+        }
+
+        .choice-item:has(input[type="radio"]:checked) {
+            background: #fff0f7;
+            border-color: #ff2e93;
+            color: #be185d;
+            box-shadow: 0 4px 0 #fbcfe8;
+        }
+
+        .choice-item:has(input[type="radio"]:checked) .radio-dot {
+            border-color: #ff2e93;
+            background: #ff2e93;
+        }
+
+        .choice-item:has(input[type="radio"]:checked) .radio-dot::after {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+        .text-input,
+        .textarea-input {
+            width: 100%;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 13px 15px;
+            border-radius: 16px;
+            border: 2.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .textarea-input {
+            min-height: 150px;
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .text-input:focus,
+        .textarea-input:focus {
+            border-color: #7b61ff;
+            box-shadow: 0 0 0 4px rgba(123, 97, 255, 0.2);
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.is-active {
+            display: block;
+        }
+
+        .field-group {
+            margin-bottom: 14px;
+        }
+
+        .field-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .error-msg {
+            display: none;
+            background: #ffe4e6;
+            color: #be123c;
+            border: 2px solid #fda4af;
+            border-radius: 14px;
+            padding: 11px 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            text-align: center;
+            line-height: 1.45;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #ff2e93 0%, #ff7a00 100%);
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b81d68, 0 10px 20px rgba(255, 46, 147, 0.35);
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        .submit-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b81d68;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .info-msg {
+            margin-top: 14px;
+            font-weight: 400;
+            font-size: 0.9rem;
+            color: #727272;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .thanks-box {
+            display: none;
+            text-align: center;
+            padding: 28px 12px 20px;
+        }
+
+        .thanks-box h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #7b61ff;
+            margin-bottom: 18px;
+        }
+
+        .thanks-box p {
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.7;
+        }
+
+        .reset-btn {
+            margin-top: 22px;
+            padding: 12px 20px;
+            border: 2.5px solid #7b61ff;
+            border-radius: 16px;
+            background: #ffffff;
+            color: #7b61ff;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .copyright {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #ffffff;
+            opacity: 0.9;
+            letter-spacing: 0.02em;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="card">
+        <h1 class="title">
+            <span class="title-sub">ぼっちんガイド</span>
+            お問い合わせフォーム
+        </h1>
+
+        <form id="contactForm" novalidate>
+            <!-- 最初の2択 -->
+            <div class="block">
+                <div class="question-label">お問い合わせの種類<span class="req">必須</span></div>
+                <div class="choices" id="categoryChoices">
+                    <label class="choice-item">
+                        <input type="radio" name="category" value="お仕事のご依頼">
+                        <span class="radio-dot"></span>
+                        <span>お仕事のご依頼</span>
+                    </label>
+                    <label class="choice-item">
+                        <input type="radio" name="category" value="運営への質問">
+                        <span class="radio-dot"></span>
+                        <span>運営への質問</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- ①お仕事のご依頼 -->
+            <section class="block panel" data-panel="お仕事のご依頼">
+                <div class="section-banner">お仕事のご依頼</div>
+
+                <div class="field-group">
+                    <label class="question-label" for="workCompany">会社名・活動名<span class="req">必須</span></label>
+                    <input type="text" id="workCompany" class="text-input" autocomplete="organization"
+                        placeholder="会社名・屋号・団体名">
+                </div>
+
+                <div class="field-group">
+                    <label class="question-label" for="workName">ご担当者様のお名前<span class="req">必須</span></label>
+                    <input type="text" id="workName" class="text-input" autocomplete="name" placeholder="フルネーム">
+                </div>
+
+                <div class="field-group">
+                    <label class="question-label" for="workEmail">メールアドレス<span class="req">必須</span></label>
+                    <input type="email" id="workEmail" class="text-input" autocomplete="email" placeholder="お仕事用のアドレス">
+                </div>
+
+                <div class="field-group">
+                    <label class="question-label" for="workUrl">公式サイトURL（SNS公式アカウント）<span class="req">必須</span></label>
+                    <input type="url" id="workUrl" class="text-input" placeholder="メインをひとつ">
+                </div>
+
+                <div class="field-group">
+                    <label class="question-label" for="workDetail">企画・ご依頼の概要<span class="req">必須</span></label>
+                    <textarea id="workDetail" class="textarea-input"
+                        placeholder="企画内容、ご希望のスケジュール、ご予算感などをご記入ください"></textarea>
+                </div>
+            </section>
+
+            <!-- ②運営への質問 -->
+            <section class="block panel" data-panel="運営への質問">
+                <div class="section-banner">チャンネル運営への質問</div>
+
+                <div class="field-group">
+                    <label class="question-label" for="askName">お名前<span class="req">必須</span></label>
+                    <input type="text" id="askName" class="text-input" autocomplete="name" placeholder="ニックネームでもOK">
+                </div>
+
+                <div class="field-group">
+                    <label class="question-label" for="askEmail">メールアドレス<span class="req">必須</span></label>
+                    <input type="email" id="askEmail" class="text-input" autocomplete="email"
+                        placeholder="例：sample@mail.com">
+                </div>
+
+                <div class="field-group">
+                    <div class="question-label">質問内容<span class="req">必須</span></div>
+                    <div class="choices" id="askTopicChoices">
+                        <label class="choice-item"><input type="radio" name="askTopic" value="動画について"><span
+                                class="radio-dot"></span><span>動画について</span></label>
+                        <label class="choice-item"><input type="radio" name="askTopic" value="チャンネルについて"><span
+                                class="radio-dot"></span><span>チャンネルについて</span></label>
+                        <label class="choice-item"><input type="radio" name="askTopic" value="フレンド申請について"><span
+                                class="radio-dot"></span><span>フレンド申請について</span></label>
+                        <label class="choice-item"><input type="radio" name="askTopic" value="個人情報の取扱いについて"><span
+                                class="radio-dot"></span><span>個人情報の取扱いについて</span></label>
+                        <label class="choice-item"><input type="radio" name="askTopic" value="その他"><span
+                                class="radio-dot"></span><span>その他</span></label>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="question-label" for="askDetail">お問い合わせ内容<span class="req">必須</span></label>
+                    <textarea id="askDetail" class="textarea-input" placeholder="質問内容をくわしくご記入ください"></textarea>
+                </div>
+            </section>
+
+            <div class="error-msg" id="errorMsg"></div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">送信</button>
+            <div class="info-msg">内容をご確認のうえ送信してください</div>
+        </form>
+
+        <div class="thanks-box" id="thanksBox">
+            <h2>送信完了🎉</h2>
+            <p>お問い合わせありがとうございます！内容を確認のうえ、必要に応じてご連絡いたします。</p>
+            <button type="button" class="reset-btn" id="resetBtn">別のお問い合わせを送る</button>
+        </div>
+    </main>
+
+    <footer class="copyright">© Bottin Guide. All Rights Reserved.</footer>
+
+    <script>
+        // ==========================================
+        // ★ お問い合わせ用GASのウェブアプリURL
+        // ==========================================
+        const CONTACT_CONFIG = {
+            gasEndpoint: "https://script.google.com/macros/s/AKfycbx35CKGeFkCrWTBAxVm3j2V2rqYQejvbY4k5Rywb1JH9ADLMOuE0z9eB3JhCrNbdnwZ/exec",
+            sheetNames: {
+                "お仕事のご依頼": "お仕事のご依頼",
+                "運営への質問": "運営への質問"
+            },
+            // 連投禁止の待機時間（秒）
+            cooldownSeconds: 60,
+            cooldownKey: "bottin_contact_last_sent_at",
+            // 文字数上限
+            maxLengths: {
+                workCompany: 50,
+                workName: 30,
+                workEmail: 100,
+                workUrl: 150,
+                workDetail: 2000,
+                askName: 30,
+                askEmail: 100,
+                askDetail: 2000
+            }
+        };
+        // ==========================================
+
+        const form = document.getElementById("contactForm");
+        const errorMsg = document.getElementById("errorMsg");
+        const submitBtn = document.getElementById("submitBtn");
+        const thanksBox = document.getElementById("thanksBox");
+        const resetBtn = document.getElementById("resetBtn");
+        const panels = Array.from(document.querySelectorAll(".panel"));
+
+        function showError(text) {
+            errorMsg.textContent = text;
+            errorMsg.style.display = "block";
+        }
+
+        function hideError() {
+            errorMsg.textContent = "";
+            errorMsg.style.display = "none";
+        }
+
+        function getSelectedCategory() {
+            const checked = form.querySelector('input[name="category"]:checked');
+            return checked ? checked.value : "";
+        }
+
+        function syncPanels() {
+            const category = getSelectedCategory();
+            panels.forEach((panel) => {
+                panel.classList.toggle("is-active", panel.dataset.panel === category);
+            });
+            hideError();
+        }
+
+        form.querySelectorAll('input[name="category"]').forEach((radio) => {
+            radio.addEventListener("change", syncPanels);
+        });
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function valOf(id) {
+            const el = document.getElementById(id);
+            const v = el ? el.value.trim() : "";
+            if (el) el.value = v;
+            return v;
+        }
+
+        function getCooldownRemainingSeconds() {
+            try {
+                const last = Number(localStorage.getItem(CONTACT_CONFIG.cooldownKey) || 0);
+                if (!last) return 0;
+                const elapsedSec = Math.floor((Date.now() - last) / 1000);
+                const remain = CONTACT_CONFIG.cooldownSeconds - elapsedSec;
+                return remain > 0 ? remain : 0;
+            } catch (_) {
+                return 0;
+            }
+        }
+
+        function markSentNow() {
+            try {
+                localStorage.setItem(CONTACT_CONFIG.cooldownKey, String(Date.now()));
+            } catch (_) {
+                // ストレージが使えない環境では無視
+            }
+        }
+
+        function validateLength(id, value, label) {
+            const max = CONTACT_CONFIG.maxLengths[id];
+            if (max && value.length > max) {
+                showError(`${label}は${max}文字以内でご記入ください（現在${value.length}文字）`);
+                return false;
+            }
+            return true;
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            hideError();
+
+            const remain = getCooldownRemainingSeconds();
+            if (remain > 0) {
+                showError(`連続送信はできません。あと${remain}秒待ってから送信してください。`);
+                return;
+            }
+
+            const category = getSelectedCategory();
+            if (!category) {
+                showError("お問い合わせの種類を1つ選んでください");
+                return;
+            }
+
+            let fields = {};
+
+            if (category === "お仕事のご依頼") {
+                const company = valOf("workCompany");
+                const name = valOf("workName");
+                const email = valOf("workEmail");
+                const url = valOf("workUrl");
+                const detail = valOf("workDetail");
+
+                if (!company) return showError("会社名・活動団体名を入力してください");
+                if (!validateLength("workCompany", company, "会社名・活動団体名")) return;
+                if (!name) return showError("ご担当者様のお名前を入力してください");
+                if (!validateLength("workName", name, "ご担当者様のお名前")) return;
+                if (!email) return showError("メールアドレスを入力してください");
+                if (!validateLength("workEmail", email, "メールアドレス")) return;
+                if (!isValidEmail(email)) return showError("メールアドレスの形式を確認してください");
+                if (!url) return showError("公式サイトURL（SNS公式アカウント）を入力してください。ない場合は「なし」とご記入ください");
+                if (!validateLength("workUrl", url, "公式サイトURL")) return;
+                if (!detail) return showError("企画・ご依頼の概要を入力してください");
+                if (!validateLength("workDetail", detail, "企画・ご依頼の概要")) return;
+
+                fields = {
+                    "会社名・活動団体名": company,
+                    "ご担当者様のお名前": name,
+                    "メールアドレス": email,
+                    "公式サイトURL": url,
+                    "企画・ご依頼の概要": detail
+                };
+            } else if (category === "運営への質問") {
+                const name = valOf("askName");
+                const email = valOf("askEmail");
+                const topicRadio = form.querySelector('input[name="askTopic"]:checked');
+                const topic = topicRadio ? topicRadio.value : "";
+                const detail = valOf("askDetail");
+
+                if (!name) return showError("お名前を入力してください");
+                if (!validateLength("askName", name, "お名前")) return;
+                if (!email) return showError("メールアドレスを入力してください");
+                if (!validateLength("askEmail", email, "メールアドレス")) return;
+                if (!isValidEmail(email)) return showError("メールアドレスの形を確認してください");
+                if (!topic) return showError("質問内容を1つ選んでください");
+                if (!detail) return showError("お問い合わせ内容を入力してください");
+                if (!validateLength("askDetail", detail, "お問い合わせ内容")) return;
+
+                fields = {
+                    "お名前": name,
+                    "メールアドレス": email,
+                    "質問内容": topic,
+                    "お問い合わせ内容": detail
+                };
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "送信中...";
+
+            try {
+                const response = await fetch(CONTACT_CONFIG.gasEndpoint, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "text/plain;charset=UTF-8"
+                    },
+                    body: JSON.stringify({
+                        category: category,
+                        sheetName: CONTACT_CONFIG.sheetNames[category] || category,
+                        fields: fields
+                    })
+                });
+
+                const result = await response.json();
+                if (result.status !== "ok") {
+                    throw new Error(result.message || "送信エラーが発生しました😨");
+                }
+
+                markSentNow();
+                form.style.display = "none";
+                thanksBox.style.display = "block";
+            } catch (err) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "送信";
+                showError(err.message || "送信に失敗しました。少し時間をおいてから送信してください🥺");
+            }
+        });
+
+        resetBtn.addEventListener("click", () => {
+            form.reset();
+            syncPanels();
+            submitBtn.disabled = false;
+            submitBtn.textContent = "送信";
+            thanksBox.style.display = "none";
+            form.style.display = "block";
+        });
+    </script>
+</body>
+
+</html>
