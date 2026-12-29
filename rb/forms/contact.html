@@ -2,7 +2,7 @@
 <html lang="ja">
 
 <head>
-    <!-- Created by Chiru, Assistant of Bottin Guide. -->
+    <!-- Created by Chiru, Assistant of Bottin Guide. v20261229 -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex,nofollow">
@@ -218,6 +218,15 @@
             margin-bottom: 0;
         }
 
+        /* Security Check */
+        .hp-field {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
         .error-msg {
             display: none;
             background: #ffe4e6;
@@ -316,6 +325,12 @@
         </h1>
 
         <form id="contactForm" novalidate>
+            <!-- Security Check -->
+            <div class="hp-field" aria-hidden="true">
+                <label for="hpWebsite">Website</label>
+                <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
             <!-- 最初の2択 -->
             <div class="block">
                 <div class="question-label">お問い合わせの種類<span class="req">必須</span></div>
@@ -522,9 +537,12 @@
             e.preventDefault();
             hideError();
 
+            // Security Check（値が入っていてもGASへ送って記録・通知する）
+            const hpValue = valOf("hpWebsite");
+
             const remain = getCooldownRemainingSeconds();
             if (remain > 0) {
-                showError(`連続送信はできません。あと${remain}秒待ってから送信してください。`);
+                showError(`連続送信はできません。あと${remain}秒待ってから送信してください`);
                 return;
             }
 
@@ -598,6 +616,7 @@
                     body: JSON.stringify({
                         category: category,
                         sheetName: CONTACT_CONFIG.sheetNames[category] || category,
+                        website: hpValue,
                         fields: fields
                     })
                 });
